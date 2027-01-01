@@ -375,7 +375,7 @@ let line6=[];
 const land=a=>{if(!quick){const k=out.length;snd('pop',.97+Math.random()*.06);snd('land',1+Math.random()*.2,1,.045);if(k===5)mixOff()}if(out.length)el[out[out.length-1]].style.display='none';out.push(a.n);a.x=210;a.y=438;a.g=0;put(a,23/a.r);const s=$('slots').children[out.length-1];view[out.length-1]=a.n;s.outerHTML=cell(a.n);show(a.n);
   if(!quick){const c=$('slots').children[out.length-1];c.classList.add('new');el[a.n].style.display='none';c.style.setProperty('--dx',(2.5-(out.length-1))*50+'px');spit();burst(N[a.n].g<2,out.length===6&&!fast);sv.animate([{transform:'none'},{transform:'translateY(6px) scale(1.012,.985)'},{transform:'translateY(-3px)'},{transform:'none'}],190)}
   if(out.length<6)$('say').textContent=out.length===5&&!quick&&!fast?'마지막 공이에요!':`${out.length}번째 공, ${a.n}번 (${GR[N[a.n].g]}등급)`;else if(quick)done();else endT=setTimeout(done,fast?130:520)};
-const smoke=(box,x,y)=>{[[0,0,1],[-13,7,.5],[14,-6,.55]].forEach(([a,b,z],i)=>{const o=document.createElementNS('http://www.w3.org/2000/svg','svg');o.setAttribute('viewBox','-24 -24 48 48');o.setAttribute('class','pf');o.setAttribute('fill','#fff');o.innerHTML=ART.puff;o.style.left=x+'px';o.style.top=y+'px';box.append(o);const q=Math.random()*40-20,e=()=>o.remove();
+const smoke=(box,x,y,few)=>{[[0,0,1],[-13,7,.5],[14,-6,.55]].slice(0,few||3).forEach(([a,b,z],i)=>{const o=document.createElementNS('http://www.w3.org/2000/svg','svg');o.setAttribute('viewBox','-24 -24 48 48');o.setAttribute('class','pf');o.setAttribute('fill','#fff');o.innerHTML=ART.puff;o.style.left=x+'px';o.style.top=y+'px';box.append(o);const q=Math.random()*40-20,e=()=>o.remove();
   o.animate([{transform:`translate(0,0) rotate(${q}deg) scale(${.35*z})`,opacity:1},{transform:`translate(${a}px,${b}px) rotate(${q}deg) scale(${1.05*z})`,opacity:1,offset:.45},{transform:`translate(${a*1.8}px,${b*1.8-7}px) rotate(${q*1.6}deg) scale(${1.35*z})`,opacity:0}],{duration:360+i*40,easing:'ease-out'}).finished.then(e,e)})};
 const pour=(ms,cb)=>{hold=true;let t=0,dead=false;const box=document.querySelector('.dr'),A=[],stop=()=>{if(dead)return;dead=true;clearTimeout(t);A.forEach(x=>x.remove());pourEnd=null;hold=false;ghost=true;drawLog();slots()};pourEnd=stop;if(still.matches){stop();cb?.();return}
  t=setTimeout(()=>{hold=false;drawLog();hold=true;const B=box.getBoundingClientRect(),row=$('lg').querySelector('.rr');if(!row){stop();cb?.();return}const to=[...row.querySelectorAll('.b')],fr=[...$('slots').querySelectorAll('.b')],P=to.map(e=>e.getBoundingClientRect()),Q=fr.map(e=>e.getBoundingClientRect()),R=Math.random;to.forEach(e=>e.style.visibility='hidden');
@@ -391,11 +391,27 @@ const smokeT=(d,f)=>setTimeout(f,d);
 const wrap5=()=>{const n=mades.length,ids=new Set(hand.map(x=>x.id)),lost=(had||[]).filter(x=>!ids.has(x.id)),mk=[...mades];had=null;mades=[];multi=0;fast=false;$('say').textContent=`${n}게임을 뽑았어요! `;if(!lost.length)return;const b=document.createElement('button');b.textContent='되돌리기';$('say').append(b);const t=setTimeout(()=>b.remove(),12000);
  b.addEventListener('click',()=>{clearTimeout(t);pourEnd?.();for(const id of mk)dropHand(id);for(const x of lost){hand.push(x);send(x)}keep();$('say').textContent='전에 뽑은 번호로 되돌렸어요'})};
 const ready=()=>{$('go').disabled=$('go').hidden=false;$('goT').textContent='다시 뽑기';$('skip').hidden=true;$('go5').hidden=room()<2;document.querySelector('.mw').classList.remove('off')};
-// 바로 결과: 남은 게임을 움직임 없이 채운다
-const rest5=()=>{mixOff();snd('win');hold=true;while(multi>1){multi--;const q=plan(),g=[...q].sort((x,y)=>x-y);if(addHand(g,mode,[...lock]))mades.push(hand[hand.length-1].id);for(const n of out){const a=p.find(x=>x.n===n);a.in=true;a.vx=a.vy=0;el[n].style.display='';$('balls').append(el[n])}out=q;for(const n of out){p.find(x=>x.n===n).in=false;el[n].style.display='none'}view=g}hold=false;drawn=true;ghost=true;drawLog();slots();calm=190;if(!raf){lastT=0;raf=requestAnimationFrame(loop)}ready();wrap5()};
-const done=()=>{clearTimeout(endT);if(!on)return;mixOff();const g=[...out].sort((x,y)=>x-y);on=false;calm=190;out.forEach(n=>el[n].classList.remove('out'));view=g;drawn=true;slots();const more=multi>1;if(!quick&&!fast){const q=$('slots');[...q.children].forEach((c,k)=>c.style.setProperty('--i',k));q.classList.add('fin');setTimeout(()=>q.classList.remove('fin'),800)}
-  if(!more&&!(quick&&multi>1))snd('win');if(!still.matches&&!more){if(quick)burst(true,true);cheer()}
-  hold=true;const saved=addHand(g,mode,[...lock]);hold=false;if(saved&&multi)mades.push(hand[hand.length-1].id);$('say').textContent=mix(g)+' 나왔어요!'+(saved?'':' 5게임이 모두 보관돼 있어 기록하지 못했어요.');if(quick&&more)return;if(more){$('say').textContent=`${mades.length}게임째 완료!`;pour(260,()=>{multi--;fast=true;begin()});return}ready();if(saved)pour(quick?350:multi?420:1000,multi?()=>{}:null);else drawLog();if(multi)wrap5()};
+// 여러 게임 한 번에: 공이 한꺼번에 쏟아지고, 목록은 왼쪽 위부터 대각선으로 1초 안에 채워진다
+let vol=null;
+const fill5=()=>{hold=true;let q,g;for(let t=multi;t>0;t--){q=plan();g=[...q].sort((x,y)=>x-y);if(addHand(g,mode,[...lock]))mades.push(hand[hand.length-1].id)}hold=false;for(const n of q){if(lock.includes(n))continue;const a=p.find(x=>x.n===n);a.in=false;el[n].style.display='none'}out=q;view=g};
+const end5=()=>{vol=null;on=false;calm=190;mixOff();drawn=true;ghost=true;hold=false;drawLog();slots();snd('win');if(!still.matches)cheer();ready();wrap5()};
+const volley=()=>{const box=document.querySelector('.dr'),A=[],T=[];let dead=false;const at=(ms,f)=>T.push(setTimeout(()=>{if(!dead)f()},ms));
+ vol=()=>{dead=true;T.forEach(clearTimeout);A.forEach(x=>x.remove());sv.classList.remove('ouch')};fill5();drawLog();hold=true;$('say').textContent='한꺼번에 쏟아져요!';
+ const B=box.getBoundingClientRect(),m=sv.getBoundingClientRect(),mx=m.left-B.left+m.width*.5,my=m.top-B.top+m.height*.847,R=Math.random,C=[];
+ [...$('lg').querySelectorAll('.rr')].slice(0,mades.length).forEach((w,i)=>{[...w.querySelectorAll('.b')].forEach((e,j)=>{const q=e.getBoundingClientRect();C.push({e,k:i+j,i,x:q.left-B.left+q.width/2,y:q.top-B.top+q.height/2,w:q.width})})});
+ C.sort((a,b)=>a.k-b.k||a.i-b.i);const t0=260,span=760,one=180;let left=C.length;
+ C.forEach((c,z)=>{const d=t0+span*z/(C.length-1);
+  // 날아가는 공: 출발 순서와 길은 제각각, 절반부터 흐려져 90%에서 사라진다
+  const f=c.e.cloneNode(true),dx=c.x-mx,dy=c.y-my,sway=(R()-.5)*220,up=10+R()*50,spin=(R()<.5?-1:1)*(120+R()*300),K=[];f.classList.add('fb');f.style.cssText=`left:${mx-18}px;top:${my-18}px;width:36px;height:36px;font-size:19px`;box.append(f);A.push(f);
+  for(let n=0;n<=14;n++){const u=n/14,v=1-u;K.push({transform:`translate(${(2*v*u*(dx/2+sway)+u*u*dx).toFixed(1)}px,${(2*v*u*(dy*.25-up)+u*u*dy).toFixed(1)}px) rotate(${(spin*u).toFixed(0)}deg) scale(${(.5+.55*Math.min(1,u*4)-.3*u).toFixed(2)})`,opacity:u<=.5?1:u>=.9?0:+(1-(u-.5)/.4).toFixed(2)})}
+  const go=R()*(span-60);f.style.opacity=0;f.animate(K,{duration:400+R()*140,delay:go,easing:'linear'}).finished.then(()=>f.remove(),()=>{});
+  if(z%3===0)at(go,()=>snd('pop',.92+R()*.16,.55));
+  at(d,()=>{smoke(box,c.x,c.y,1);snd('puff',.95+R()*.12,.5)});
+  c.e.animate([{transform:'scale(0)',opacity:0},{transform:'scale(1.28)',opacity:1,offset:.55},{transform:'none',opacity:1}],{duration:one,delay:d,fill:'backwards',easing:'ease-out'}).finished.then(()=>{if(!--left&&!dead){vol();end5()}},()=>{})});
+ for(let n=0;n<7;n++)at(n*115,spit);for(const[n,b]of[[0,false],[300,true],[620,true]])at(n,()=>burst(n!==300,b));at(700,mixOff)};
+const done=()=>{clearTimeout(endT);if(!on)return;mixOff();const g=[...out].sort((x,y)=>x-y);on=false;calm=190;out.forEach(n=>el[n].classList.remove('out'));view=g;drawn=true;slots();if(!quick&&!fast){const q=$('slots');[...q.children].forEach((c,k)=>c.style.setProperty('--i',k));q.classList.add('fin');setTimeout(()=>q.classList.remove('fin'),800)}
+  snd('win');if(!still.matches){if(quick)burst(true,true);cheer()}
+  hold=true;const saved=addHand(g,mode,[...lock]);hold=false;$('say').textContent=mix(g)+' 나왔어요!'+(saved?'':' 5게임이 모두 보관돼 있어 기록하지 못했어요.');ready();if(saved)pour(quick?350:1000);else drawLog()};
 const take=()=>{const n=line6[out.length],a=p.find(x=>x.n===n);a.in=false;el[a.n].classList.add('out');$('top').append(el[a.n]);return a};
 function step(){const q=p.filter(a=>a.in);
   for(const a of q){const dx=a.x-210,dy=a.y-196;a.vy+=.4;
@@ -404,19 +420,19 @@ function step(){const q=p.filter(a=>a.in);
   for(let t=0;t<(on?3:4);t++){for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++){const a=q[i],b=q[j],dx=b.x-a.x||.01,dy=b.y-a.y,m=a.r+b.r+.6;if(Math.abs(dx)>m||Math.abs(dy)>m)continue;const d=Math.hypot(dx,dy)||.01,o=m-d;if(o<=0)continue;const u=dx/d,v=dy/d;a.x-=u*o/2;a.y-=v*o/2;b.x+=u*o/2;b.y+=v*o/2;const s=(b.vx-a.vx)*u+(b.vy-a.vy)*v;if(s<0){const f=-s*(on?.9:.5);a.vx-=u*f;a.vy-=v*f;b.vx+=u*f;b.vy+=v*f}}
     for(const a of q){const dx=a.x-210,dy=a.y-196,d=Math.hypot(dx,dy),m=176-a.r;if(d>m){const u=dx/d,v=dy/d,s=a.vx*u+a.vy*v;a.x=210+u*m;a.y=196+v*m;if(s>0){a.vx-=u*s*(on?1.75:1);a.vy-=v*s*(on?1.75:1)}}}}
   if(fly){const f=fly,k=Math.min(1,++f.t/(fast?7:13)),e=k*k*(3-2*k);f.a.x=f.x+(210-f.x)*Math.min(1,e*1.35);f.a.y=f.y+(438-f.y)*e;f.a.g*=.88;put(f.a,1+Math.sin(k*3.14)*.35+(23/f.a.r-1)*k);if(k===1){fly=null;wait=fast?2:out.length===4?30:8;land(f.a)}}
-  else if(on&&out.length<6&&--wait<=0){const a=take();fly={a,x:a.x,y:a.y,t:0}}
+  else if(on&&!vol&&out.length<6&&--wait<=0){if(multi)volley();else{const a=take();fly={a,x:a.x,y:a.y,t:0}}}
   look(fly?fly.a:on?p.find(a=>a.in&&a.n>26&&a.n<33):0);
   if(!on&&calm)calm--;
   for(const a of q)put(a)}
 function loop(now){if(!lastT)lastT=now;bank=Math.min(bank+now-lastT,60);lastT=now;while(bank>=16.6){step();bank-=16.6}if(on||fly||calm)raf=requestAnimationFrame(loop);else raf=0}
-const finish=()=>{if(!on){if(multi>1){pourEnd?.();rest5()}return}quick=true;if(fly){const a=fly.a;fly=null;land(a)}while(on&&out.length<6)land(take());done();quick=false;if(multi>1)rest5()};
+const finish=()=>{if(!on)return;if(multi){if(vol)vol();else fill5();end5();return}quick=true;if(fly){const a=fly.a;fly=null;land(a)}while(on&&out.length<6)land(take());done();quick=false};
 let began=0;$('skip').addEventListener('click',()=>{if(Date.now()-began>500){snd('tap');finish()}});
 const begin=()=>{if(on)return;if(!still.matches){if(!fast)snd('start');mixing=true;setTimeout(()=>{if(mixing)mixOn()},fast?0:120)}pourEnd?.();ghost=false;for(const n of out){const a=p.find(x=>x.n===n);a.in=true;a.x=210+(Math.random()-.5)*120;a.y=70+Math.random()*50;a.vx=a.vy=0;el[n].style.display='';el[n].classList.remove('out');$('balls').append(el[n])}
   line6=plan();out=[...lock];view=[...lock];for(const n of lock){p.find(x=>x.n===n).in=false;el[n].style.display='none'}clearTimeout(endT);$('slots').classList.remove('fin');slots();on=true;calm=0;wait=fast?5:46;$('go').disabled=$('go').hidden=$('go5').hidden=true;document.querySelector('.mw').classList.add('off');setMode(mode);if(!fast)began=Date.now();$('say').textContent=fast?`${mades.length+1}게임째 뽑는 중`:'공을 섞고 있어요';$('skip').hidden=false;if(still.matches){finish();for(const a of p)if(a.in)put(a);return}lastT=0;bank=0;if(!raf)raf=requestAnimationFrame(loop)};
 $('go').addEventListener('click',()=>{if(on||multi>1)return;multi=0;fast=false;had=null;mades=[];begin();see()});
-$('go5').addEventListener('click',()=>{if(on||multi>1)return;pourEnd?.();had=mine(turn());mades=[];multi=room();fast=false;begin();see()});
+$('go5').addEventListener('click',()=>{if(on||multi>1)return;pourEnd?.();had=mine(turn());mades=[];multi=room();fast=false;begin();see(true)});
 // 로봇부터 뽑기 버튼까지 한 화면에 들어오게
-const see=()=>{const a=sv.getBoundingClientRect().top,b=Math.min($('log').getBoundingClientRect().bottom+(recent().length<5?42:0),$('log').getBoundingClientRect().top+246),h=innerHeight;if(b>h-6||a<0){const d=b-a>h-12?a-6:b>h-6?b-h+10:a-8;scrollBy({top:d,behavior:still.matches?'auto':'smooth'})}};
+const see=all=>{if(all){const d=$('log').getBoundingClientRect().top+252-innerHeight;if(d>0)scrollBy({top:d,behavior:still.matches?'auto':'smooth'});return}const a=sv.getBoundingClientRect().top,b=Math.min($('log').getBoundingClientRect().bottom+(recent().length<5?42:0),$('log').getBoundingClientRect().top+246),h=innerHeight;if(b>h-6||a<0){const d=b-a>h-12?a-6:b>h-6?b-h+10:a-8;scrollBy({top:d,behavior:still.matches?'auto':'smooth'})}};
 }
 // 고른 부분만 그림 한 장으로 만들어 저장하거나 공유한다
 const SITE='https://uooyopor-art.github.io/lotto/',SHOT={};let shN=0,shB=null,shIos=false,shName='';
