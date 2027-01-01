@@ -16,6 +16,11 @@ r('<footer class="band">','''<style>.top h1{font-size:clamp(24px,8vw,32px)}.slot
 #how{border:0;border-radius:20px;padding:24px;width:min(400px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}#how::backdrop{background:#000a}#how ol{list-style:none;padding:0;margin:16px 0 0}#how li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}#how svg{width:44px;height:44px;border-radius:12px;background:var(--soft);padding:9px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#how .x{width:100%;margin-top:18px;border:0;border-radius:24px;background:#ffd447;color:#241c00;font-weight:600;min-height:48px}</style>
 <dialog id="how"><h3 id="howT"></h3><ol id="howL"></ol><button class="x" id="howX">확인</button></dialog>
 <footer class="band">''')
+# 공개 사이트에는 시트 주소를 넣지 않고, 저작권 표시를 넣는다
+import re
+t,n=re.subn(r'<p id="sheet" hidden>.*?</p>','<p>© 2027 uooyopor. 허락 없이 복제하거나 다시 배포할 수 없어요.</p>',t);assert n==1
+r("document.getElementById('sheet').hidden=false;","")
+r('*{box-sizing:border-box;min-width:0}','*{box-sizing:border-box;min-width:0}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}')
 r('</body></html>','''<script>
 // 홈 화면에 앱으로 설치
 {
@@ -33,6 +38,8 @@ $('inst').addEventListener('click',async()=>{
   if(inapp){guide('브라우저에서 열어 주세요',[['menu','이 화면의 메뉴를 눌러 주세요.'],['open',(ios?'사파리로':'크롬으로')+' 열기를 고른 뒤 설치 버튼을 다시 눌러 주세요.']]);return}
   if(ios){guide('홈 화면에 추가하기',[['share','공유 버튼을 눌러 주세요. 안 보이면 점 세 개 메뉴 안에 있어요.'],['add','홈 화면에 추가를 눌러 주세요.'],['ok','오른쪽 위 추가를 누르면 끝나요.']]);return}
   guide('홈 화면에 추가하기',[['menu','브라우저의 점 세 개 메뉴를 눌러 주세요.'],['add','홈 화면에 추가 또는 앱 설치를 눌러 주세요.'],['ok','설치를 누르면 끝나요. 이미 설치했다면 홈 화면에서 열어 주세요.']])});
+// 글자 선택, 오른쪽 클릭, 끌어서 저장 막기 (복사 버튼은 그대로 쓸 수 있음)
+for(const x of['contextmenu','dragstart','selectstart'])document.addEventListener(x,e=>e.preventDefault());
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>''')

@@ -9,7 +9,7 @@
 @font-face{font-family:Paperlogy;src:url(f/4Regular.woff2) format("woff2");font-weight:400 500;font-display:swap}@font-face{font-family:Paperlogy;src:url(f/6SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:Paperlogy;src:url(f/7Bold.woff2) format("woff2");font-weight:700;font-display:swap}@font-face{font-family:Jua;src:url(f/Jua-num.woff2) format("woff2");font-weight:400;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#16151b);--ink:light-dark(#1d1b26,#f1eff5);--sub:light-dark(#625e6e,#aaa5b8);--line:light-dark(#e6e3ea,#322f3b);--soft:light-dark(#f6f4f8,#201e27);--hero:light-dark(#ffd447,#f2c230);--pop:light-dark(#d9363e,#ff7b7f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Paperlogy,system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
 h1,h2,h3{font-weight:700;line-height:1.2;margin:0}h1{font-size:32px}h2{font-size:23px}h3{font-size:18px}p{margin:0}
 .band{padding:clamp(28px,4vw,52px) max(5vw,16px)}.in{max-width:1120px;margin:auto}.sub{color:var(--sub);font-size:14px}
@@ -70,7 +70,7 @@ button{font:inherit;color:inherit;min-height:44px;cursor:pointer}:focus-visible{
 <style>.top h1{font-size:clamp(24px,8vw,32px)}.slots{gap:clamp(2px,1.6vw,8px)}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}#inst{position:relative;flex:none;display:flex;align-items:center;gap:4px;min-height:30px;border:1px solid #241c0080;border-radius:15px;background:none;color:#241c00;padding:0 11px 0 8px;font-size:13px}#inst[hidden]{display:none}#inst::after{content:"";position:absolute;inset:-8px}#inst svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #how{border:0;border-radius:20px;padding:24px;width:min(400px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}#how::backdrop{background:#000a}#how ol{list-style:none;padding:0;margin:16px 0 0}#how li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}#how svg{width:44px;height:44px;border-radius:12px;background:var(--soft);padding:9px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#how .x{width:100%;margin-top:18px;border:0;border-radius:24px;background:#ffd447;color:#241c00;font-weight:600;min-height:48px}</style>
 <dialog id="how"><h3 id="howT"></h3><ol id="howL"></ol><button class="x" id="howX">확인</button></dialog>
-<footer class="band"><div class="in"><p>재미로 보는 통계예요. 1192회부터의 당첨번호만 쓰고, 매주 일요일에 새 결과를 넣어요.</p><p id="sheet" hidden><a href="https://docs.google.com/spreadsheets/d/1UtMsjLHPtpFUUIF2y3X4-ki6riTBJrfBbwmiupVE13U/edit">로또 당첨번호 통계 시트 열기</a></p></div></footer>
+<footer class="band"><div class="in"><p>재미로 보는 통계예요. 1192회부터의 당첨번호만 쓰고, 매주 일요일에 새 결과를 넣어요.</p><p>© 2027 uooyopor. 허락 없이 복제하거나 다시 배포할 수 없어요.</p></div></footer>
 
 <script>
 // 당첨번호: [회차, 번호 6개(작은 순), 보너스]. 보너스를 모르면 0. 새 회차는 맨 아래 표시 줄 바로 위에 한 줄 추가.
@@ -226,7 +226,7 @@ const send=x=>store&&store.doc('hand/'+x.id).set({r:x.r,g:x.g,at:x.at,mode:x.mod
 const addHand=(g,mode)=>{const at=Date.now(),k=turn(),x={id:k+'-'+at,r:k,g,at,mode},m=mine(k);if(m.length>4){const old=m.filter(y=>!y.pin).pop();if(!old)return false;dropHand(old.id)}hand.push(x);keep();send(x);return true};
 const dropHand=id=>{hand=hand.filter(x=>x.id!==id);keep();if(store)store.doc('hand/'+id).delete().catch(()=>{})};
 (async()=>{const db=window.claude?.use&&await window.claude.use('db');if(!db)return;let first=true;
-db.collection('hand').onSnapshot(s=>{if(s.metadata?.fromCache)return;const got=s.docs.map(d=>({...d.data(),id:d.id,ok:1})).filter(good),ids=new Set(got.map(x=>x.id)),own=hand.filter(x=>!x.ok&&!ids.has(x.id));hand=[...got,...own];store=db;document.getElementById('sheet').hidden=false;if(first){first=false;own.forEach(send)}keep()},()=>{})})().catch(()=>{});
+db.collection('hand').onSnapshot(s=>{if(s.metadata?.fromCache)return;const got=s.docs.map(d=>({...d.data(),id:d.id,ok:1})).filter(good),ids=new Set(got.map(x=>x.id)),own=hand.filter(x=>!x.ok&&!ids.has(x.id));hand=[...got,...own];store=db;if(first){first=false;own.forEach(send)}keep()},()=>{})})().catch(()=>{});
 // 추첨 통
 {const R=[27,24,22,19,17,15],C=['#f7b500','#2f7fe6','#e2464c','#6f7480','#4c9e35'],p=now.L.map((x,i)=>({n:x.n,r:R[x.g],x:210+Math.cos(i*2.4)*(12+i*3),y:170+Math.sin(i*2.4)*(12+i*3)}));
 for(let t=0;t<700;t++){for(const a of p)a.y+=t<560?1.1:.15;for(let q=0;q<3;q++){for(let i=0;i<45;i++)for(let j=i+1;j<45;j++){const a=p[i],b=p[j],dx=b.x-a.x||.01,dy=b.y-a.y,d=Math.hypot(dx,dy),o=a.r+b.r+.6-d;if(o>0){const u=dx/d*o/2,v=dy/d*o/2;a.x-=u;a.y-=v;b.x+=u;b.y+=v}}
@@ -321,6 +321,8 @@ $('inst').addEventListener('click',async()=>{
   if(inapp){guide('브라우저에서 열어 주세요',[['menu','이 화면의 메뉴를 눌러 주세요.'],['open',(ios?'사파리로':'크롬으로')+' 열기를 고른 뒤 설치 버튼을 다시 눌러 주세요.']]);return}
   if(ios){guide('홈 화면에 추가하기',[['share','공유 버튼을 눌러 주세요. 안 보이면 점 세 개 메뉴 안에 있어요.'],['add','홈 화면에 추가를 눌러 주세요.'],['ok','오른쪽 위 추가를 누르면 끝나요.']]);return}
   guide('홈 화면에 추가하기',[['menu','브라우저의 점 세 개 메뉴를 눌러 주세요.'],['add','홈 화면에 추가 또는 앱 설치를 눌러 주세요.'],['ok','설치를 누르면 끝나요. 이미 설치했다면 홈 화면에서 열어 주세요.']])});
+// 글자 선택, 오른쪽 클릭, 끌어서 저장 막기 (복사 버튼은 그대로 쓸 수 있음)
+for(const x of['contextmenu','dragstart','selectstart'])document.addEventListener(x,e=>e.preventDefault());
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>
