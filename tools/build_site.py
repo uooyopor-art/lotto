@@ -7,8 +7,8 @@ def r(a,b):
   assert t.count(a)==1,(t.count(a),a[:60]);t=t.replace(a,b)
 U='https://uooyopor-art.github.io/lotto/'
 r('<style>\n@font-face',f'''<meta name="description" content="로또 통계로 성향별 번호를 추천하고, 추첨 통에서 직접 뽑아 보는 페이지"><meta name="robots" content="noindex"><meta name="theme-color" content="#ffd447">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="로또 노트">
-<meta property="og:title" content="로또 추천 노트"><meta property="og:description" content="공을 뽑아 이번 주 번호를 골라 보세요"><meta property="og:type" content="website"><meta property="og:url" content="{U}"><meta property="og:image" content="{U}og.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon2-192.png"><link rel="apple-touch-icon" href="apple2-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="로또 노트">
+<meta property="og:title" content="로또 추천 노트"><meta property="og:description" content="공을 뽑아 이번 주 번호를 골라 보세요"><meta property="og:type" content="website"><meta property="og:url" content="{U}"><meta property="og:image" content="{U}og2.png">
 <style>
 @font-face''')
 r('<h1 id="ttl">다음 회차 추천 번호</h1>','<div class="top"><h1 id="ttl">다음 회차 추천 번호</h1><button id="inst" aria-label="앱으로 설치" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg>설치</button></div>')
@@ -37,7 +37,7 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch((
 }
 </script></body></html>''')
 open('index.html','w').write(t)
-json.dump({"name":"로또 추천 노트","short_name":"로또 노트","lang":"ko","id":"./","start_url":"./","scope":"./","display":"standalone","background_color":"#ffd447","theme_color":"#ffd447","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"mask-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},open('manifest.webmanifest','w'),ensure_ascii=False,indent=1)
+json.dump({"name":"로또 추천 노트","short_name":"로또 노트","lang":"ko","id":"./","start_url":"./","scope":"./","display":"standalone","background_color":"#2f2f33","theme_color":"#ffd447","icons":[{"src":"icon2-192.png","sizes":"192x192","type":"image/png"},{"src":"icon2-512.png","sizes":"512x512","type":"image/png"},{"src":"mask2-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},open('manifest.webmanifest','w'),ensure_ascii=False,indent=1)
 open('sw.js','w').write('''// 인터넷이 되면 항상 새 내용을, 안 되면 마지막으로 본 내용을 보여 준다
 const C='lotto-1';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','f/4Regular.woff2','f/6SemiBold.woff2','f/7Bold.woff2','f/Jua-num.woff2'])))});
