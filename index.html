@@ -282,9 +282,9 @@ const dropHand=id=>{hand=hand.filter(x=>x.id!==id);keep();if(store)store.doc('ha
 (async()=>{const db=window.claude?.use&&await window.claude.use('db');if(!db)return;let first=true;
 db.collection('hand').onSnapshot(s=>{if(s.metadata?.fromCache)return;const got=s.docs.map(d=>({...d.data(),id:d.id,ok:1})).filter(good),ids=new Set(got.map(x=>x.id)),own=hand.filter(x=>!x.ok&&!ids.has(x.id));hand=[...got,...own];store=db;if(first){first=false;own.forEach(send)}keep()},()=>{})})().catch(()=>{});
 // 효과음: 파일 하나에 모아 두고 필요한 조각만 튼다
-const VOL={mix:.2,start:.3,pop:.55,land:.3,puff:.2,zap:.16,tap:.28,tick:.16,lock:.4,off:.34,fall:.1,win:.45};
+const VOL={mix:.2,start:.3,pop:.26,land:.14,puff:.5,zap:.16,tap:.28,tick:.16,lock:.4,off:.34,fall:.1,win:.2};
 let mute=mem('lotto-mute')===true,AC=null,SB=null,SO=0,GM=null,loopS=null,mixing=false,sLoad=null;
-const sndLoad=()=>sLoad||=new Promise((z,f)=>{const o=document.createElement('script');o.src='f/sfx.js?2';o.onload=z;o.onerror=()=>{sLoad=null;f()};document.head.append(o)});
+const sndLoad=()=>sLoad||=new Promise((z,f)=>{const o=document.createElement('script');o.src='f/sfx.js?3';o.onload=z;o.onerror=()=>{sLoad=null;f()};document.head.append(o)});
 const sndOn=()=>{if(mute)return;if(!AC){const K=window.AudioContext||window.webkitAudioContext;if(!K)return;AC=new K();const c=AC.createDynamicsCompressor();c.threshold.value=-16;c.ratio.value=5;GM=AC.createGain();GM.gain.value=.85;GM.connect(c);c.connect(AC.destination);
   sndLoad().then(()=>{const t=atob(SFX.d),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return new Promise((a,b)=>AC.decodeAudioData(u.buffer,a,b))}).then(b=>{const d=b.getChannelData(0),n=Math.min(d.length,b.sampleRate*.17);let m=0,k=0;for(let i=0;i<n;i++)if(Math.abs(d[i])>m){m=Math.abs(d[i]);k=i}SO=k/b.sampleRate-.02;SB=b}).catch(()=>{})}
  if(AC.state!=='running')AC.resume().catch(()=>{})};
@@ -372,7 +372,7 @@ const look=b=>pu.forEach((g,i)=>{const dx=b?b.x-EX[i]:[1,-1][i],dy=b?b.y-418:.5,
 const spit=()=>{sv.classList.add('ouch');clearTimeout(ouchT);ouchT=setTimeout(()=>sv.classList.remove('ouch'),210);$('mouth').animate([{transform:'scale(.72)'},{transform:'scale(1.22)',offset:.35},{transform:'scale(.95)',offset:.7},{transform:'none'}],260)};
 const cheer=()=>{const o={duration:1900,easing:'ease-in-out'},w=(u,d)=>[{transform:'none'},{transform:u+' rotate(0deg)',offset:.12},...[1,-1,1,-1,1].map((k,i)=>({transform:u+` rotate(${k*d}deg)`,offset:.22+i*.13})),{transform:u+' rotate(0deg)',offset:.86},{transform:'none'}];$('armL').animate(w('scale(1,-1.1)',12),o);$('armR').animate(w('scale(1,1)',12),o)};
 let line6=[];
-const land=a=>{if(!quick){const k=out.length;snd('pop',[1,1.12,1.26,1.5,1.68,2][k]*.92);snd('land',1+Math.random()*.2,1,.045);if(N[a.n].g<2)snd('zap',.9+k*.06);if(k===5)mixOff()}if(out.length)el[out[out.length-1]].style.display='none';out.push(a.n);a.x=210;a.y=438;a.g=0;put(a,23/a.r);const s=$('slots').children[out.length-1];view[out.length-1]=a.n;s.outerHTML=cell(a.n);show(a.n);
+const land=a=>{if(!quick){const k=out.length;snd('pop',.97+Math.random()*.06);snd('land',1+Math.random()*.2,1,.045);if(k===5)mixOff()}if(out.length)el[out[out.length-1]].style.display='none';out.push(a.n);a.x=210;a.y=438;a.g=0;put(a,23/a.r);const s=$('slots').children[out.length-1];view[out.length-1]=a.n;s.outerHTML=cell(a.n);show(a.n);
   if(!quick){const c=$('slots').children[out.length-1];c.classList.add('new');el[a.n].style.display='none';c.style.setProperty('--dx',(2.5-(out.length-1))*50+'px');spit();burst(N[a.n].g<2,out.length===6&&!fast);sv.animate([{transform:'none'},{transform:'translateY(6px) scale(1.012,.985)'},{transform:'translateY(-3px)'},{transform:'none'}],190)}
   if(out.length<6)$('say').textContent=out.length===5&&!quick&&!fast?'마지막 공이에요!':`${out.length}번째 공, ${a.n}번 (${GR[N[a.n].g]}등급)`;else if(quick)done();else endT=setTimeout(done,fast?130:520)};
 const smoke=(box,x,y)=>{[[0,0,1],[-13,7,.5],[14,-6,.55]].forEach(([a,b,z],i)=>{const o=document.createElementNS('http://www.w3.org/2000/svg','svg');o.setAttribute('viewBox','-24 -24 48 48');o.setAttribute('class','pf');o.setAttribute('fill','#fff');o.innerHTML=ART.puff;o.style.left=x+'px';o.style.top=y+'px';box.append(o);const q=Math.random()*40-20,e=()=>o.remove();
@@ -384,7 +384,7 @@ const pour=(ms,cb)=>{hold=true;let t=0,dead=false;const box=document.querySelect
    for(let j=0;j<=20;j++){const u=j/20,v=1-u;K.push({transform:`translate(${(2*v*u*(dx/2+sway)+u*u*dx).toFixed(1)}px,${(-4*v*u*up*(u<.5?1:0)+u*u*dy).toFixed(1)}px) rotate(${(spin*u).toFixed(0)}deg) scale(${(1-.25*u).toFixed(2)})`,opacity:u<=.5?1:u>=.9?0:+(1-(u-.5)/.4).toFixed(2)})}
    c.animate(K,{duration:(fast?330:620)+R()*(fast?60:140),delay:R()*(fast?30:110),fill:'both',easing:'linear'}).finished.then(()=>c.remove(),()=>{})});
   // 첫 공이 흐려지기 시작할 때(절반 지점)부터 왼쪽에서 차례로
-  const t0=fast?170:330,gap=fast?50:150;let left=to.length;to.forEach((e,i)=>{const d=t0+i*gap;e.style.visibility='';smokeT(d,()=>{if(dead)return;snd('puff',[1,1.12,1.26,1.33,1.5,1.68][i]||1,fast?.5:1);smoke(box,P[i].left-B.left+P[i].width/2,P[i].top-B.top+P[i].height/2)});
+  const t0=fast?170:330,gap=fast?50:150;let left=to.length;to.forEach((e,i)=>{const d=t0+i*gap;e.style.visibility='';smokeT(d,()=>{if(dead)return;snd('puff',.97+Math.random()*.08,fast?.6:1);smoke(box,P[i].left-B.left+P[i].width/2,P[i].top-B.top+P[i].height/2)});
    e.animate([{transform:'scale(0)',opacity:0},{transform:'scale(1.3)',opacity:1,offset:.5},{transform:'scale(.9)',opacity:1,offset:.78},{transform:'none',opacity:1}],{duration:fast?150:230,delay:d,fill:'backwards',easing:'ease-out'}).finished.then(()=>{if(!--left&&!dead){if(fast)A.forEach(x=>x.remove());else{const k=A.splice(0);setTimeout(()=>k.forEach(x=>x.remove()),400)}stop();cb?.()}},()=>{})})},ms)};
 const smokeT=(d,f)=>setTimeout(f,d);
 // 여러 게임을 다 뽑은 뒤: 밀려난 번호가 있으면 잠깐 되돌릴 수 있다
