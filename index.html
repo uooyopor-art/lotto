@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로또 추천 노트</title>
+<meta name="claude:search" content="로또 6/45 당첨번호 통계로 다음 회차 번호를 성향별 3게임씩 뽑아 보여 주는 페이지. 투명한 추첨 통 안에 45개 공이 등급 크기대로 쌓여 있고, 공 뽑기 버튼을 누르면 공이 섞이다가 여섯 개가 하나씩 굴러 나오는 추첨 게임이고, 등급이 높을수록 잘 뽑힌다. 뽑을 성향을 고를 수 있고, 최근 뽑은 5게임이 저장되어 성적표에서 채점된다. 공을 누르면 그 번호의 기록이 나온다. 지난 추천 채점, 성향별 성적, 오래 쉰 번호, 짝꿍, 최근 당첨번호도 볼 수 있다.">
+<meta name="description" content="로또 통계로 성향별 번호를 추천하고, 추첨 통에서 직접 뽑아 보는 페이지"><meta name="robots" content="noindex"><meta name="theme-color" content="#ffd447">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="로또 노트">
+<meta property="og:title" content="로또 추천 노트"><meta property="og:description" content="공을 뽑아 이번 주 번호를 골라 보세요"><meta property="og:type" content="website"><meta property="og:url" content="https://uooyopor-art.github.io/lotto/"><meta property="og:image" content="https://uooyopor-art.github.io/lotto/og.png">
+<style>
+@font-face{font-family:Paperlogy;src:url(f/4Regular.woff2) format("woff2");font-weight:400 500;font-display:swap}@font-face{font-family:Paperlogy;src:url(f/6SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}@font-face{font-family:Paperlogy;src:url(f/7Bold.woff2) format("woff2");font-weight:700;font-display:swap}@font-face{font-family:Jua;src:url(f/Jua-num.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16151b);--ink:light-dark(#1d1b26,#f1eff5);--sub:light-dark(#625e6e,#aaa5b8);--line:light-dark(#e6e3ea,#322f3b);--soft:light-dark(#f6f4f8,#201e27);--hero:light-dark(#ffd447,#f2c230);--pop:light-dark(#d9363e,#ff7b7f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Paperlogy,system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3{font-weight:700;line-height:1.2;margin:0}h1{font-size:32px}h2{font-size:23px}h3{font-size:18px}p{margin:0}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}.in{max-width:1120px;margin:auto}.sub{color:var(--sub);font-size:14px}
+.b{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;font:400 17px/1 Jua,Paperlogy,sans-serif;color:#fff;background:var(--c);flex:none}
+.b0{--c:#f7b500;color:#2b2100}.b1{--c:#2f7fe6}.b2{--c:#e2464c}.b3{--c:#6f7480}.b4{--c:#4c9e35}
+.miss{background:var(--soft);color:var(--sub);box-shadow:inset 0 0 0 1px var(--line)}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button{font:inherit;color:inherit;min-height:44px;cursor:pointer}:focus-visible{outline:3px solid #2f7fe6;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.hero{background:var(--hero);color:#241c00;padding-block:clamp(22px,3vw,40px)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px 48px;align-items:start}
+.hero .when{margin-top:6px}.last{margin-top:26px}.last p{font-weight:600;margin-bottom:8px}.plus{font-weight:600}
+#info{margin-top:26px;border-top:2px solid #241c00;padding-top:12px;min-height:92px}#info b{font-family:Paperlogy;font-weight:700;font-size:20px}
+#drum{display:block;width:100%;height:auto}#drum g{cursor:pointer}#drum text{font:400 17px Jua,Paperlogy,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#drum .on circle:first-child{stroke:#241c00;stroke-width:4}
+.play{max-width:400px;margin:14px auto 0;text-align:center;font-size:14px}.slots{display:flex;justify-content:center;gap:8px}.slots>i{width:42px;height:42px;border-radius:50%;background:#241c0014;box-shadow:inset 0 2px 5px #241c0038;flex:none}.slots .b{width:42px;height:42px;font-size:22px;animation:pop .34s cubic-bezier(.3,1.7,.5,1)}@keyframes pop{from{transform:translateY(-26px) scale(.5)}}
+.go{display:flex;gap:8px;justify-content:center;margin-top:14px}#go{background:#241c00;color:#fff;border:0;border-radius:26px;min-height:50px;padding:0 34px;font:700 18px Paperlogy,sans-serif}#go:disabled{opacity:.55;cursor:default}#skip{background:none;border:1.5px solid #241c00;border-radius:26px;padding:0 18px;font-size:14px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:16px}.modes button{border:1.5px solid #241c0066;border-radius:16px;background:none;font-size:15px;font-weight:600;line-height:1.3;padding:9px 6px}.modes .main{grid-column:1/-1;border:2px solid #241c00;font-size:18px;font-weight:700;padding:13px 8px}.modes .main small{font-size:13px}.modes p{grid-column:1/-1;margin:8px 0 0;text-align:left;font-size:13px}.modes small{display:block;margin-top:3px;font-size:12px;font-weight:400;line-height:1.35}.modes [aria-pressed=true]{background:#241c00;border-color:#241c00;color:#fff}.play p{margin-top:8px}#say{font-weight:600;min-height:23px}
+#log{margin-top:8px;border-top:2px solid #241c00;padding-top:6px;text-align:left}.lh{display:flex;justify-content:space-between;align-items:center}.lh button{background:none;border:0;text-decoration:underline;font-size:13px;padding:0 8px}.it{padding:8px 0;border-bottom:1px solid #241c0033}.it .m{display:flex;align-items:center;gap:4px;font-size:13px}.it .m span{margin-right:auto}.it .m b{font-weight:600}.it button{background:none;border:0;font-size:13px;text-decoration:underline;padding:0 8px}.it [aria-pressed=true]{font-weight:600;background:#241c00;color:#fff;border-radius:20px;text-decoration:none;min-height:30px}
+#drum .out{pointer-events:none}
+@media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr)}#drum{max-width:360px;margin:auto}.last{margin-top:16px}#info{margin-top:0}.hero .tx{display:contents}.hero .h{order:0}.hero .dr{order:1}#info{order:2}}
+</style>
+<header class="band hero"><div class="in"><div class="tx">
+<div class="h"><h1 id="ttl">다음 회차 추천 번호</h1><p class="when" id="when"></p><button id="inst" hidden>앱으로 설치</button><div class="last"><p id="lastT"></p><div class="row" id="lastB"></div></div></div>
+<div id="info" aria-live="polite"></div></div>
+<div class="dr"><svg id="drum" viewBox="0 0 420 470" role="group" aria-label="등급이 높을수록 큰 공 45개가 담긴 추첨 통"></svg>
+<div class="play"><div class="slots" id="slots"></div><div class="go"><button id="go">공 뽑기</button><button id="skip" hidden>바로 결과 보기</button></div>
+<div class="modes" id="modes" role="group" aria-label="뽑을 성향"><button class="main" data-m="올스타형">종합형<small>등급, 짝꿍, 쉰 기간, 최근 흐름까지 모두 반영</small></button><p>다른 성향으로 뽑기</p><button data-m="평범형">출현형<small>자주 나온 번호를 고르게</small></button><button data-m="공격형">공격형<small>S와 A+ 위주로</small></button><button data-m="역발상형">역발상형<small>오래 쉰 번호 위주로</small></button><button data-m="흐름형">흐름형<small>지난주 번호와 옆 번호</small></button><button data-m="짝꿍형">짝꿍형<small>같이 자주 나온 번호</small></button><button data-m="even">랜덤<small>통계 반영 없이 무작위로</small></button><button data-m="real">등급 살짝<small id="soft">S가 D보다 2배쯤 잘</small></button><button data-m="boost">등급 팍팍<small>S가 D보다 6배 잘</small></button></div><p id="say" aria-live="polite"></p>
+<div id="log" hidden><div class="lh"><b id="lt">직접 뽑기형</b><button id="lc">복사</button></div><div id="lg"></div></div></div></div></div></header>
+
+<style>
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px 40px;margin-top:24px}
+.kind{border-top:2px solid var(--ink);padding-top:14px;display:flex;flex-direction:column}.kind .t{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.kind .t{margin-bottom:6px;align-items:flex-start}.kind h3 small{display:block;margin-top:5px;font-size:13px;font-weight:400;line-height:1.45;color:var(--sub)}.kind .row{padding:7px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap;gap:clamp(3px,1.2vw,6px)}
+.kind .no{width:42px;flex:none;color:var(--sub);font-size:13px}.kind .row:nth-child(1) .no{color:var(--pop);font-weight:600}.hit{margin-left:auto;font-size:13px;font-weight:600;white-space:nowrap}
+.cp{border:1px solid var(--line);background:none;border-radius:22px;padding:0 16px;font-size:13px}.cp:hover{background:var(--soft)}
+</style>
+<main><section class="band"><div class="in"><h2>성향별 추천 번호</h2><div class="kinds" id="kinds"></div></div></section>
+
+<style>
+.alt{background:var(--soft)}.alt .cp:hover{background:var(--bg)}table{border-collapse:collapse;width:100%;margin-top:18px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 6px;border-bottom:1px solid var(--line)}th{font-size:13px;font-weight:500;color:var(--sub)}th:first-child,td:first-child{text-align:left;font-weight:600}
+.top td{color:var(--pop)}details{margin-top:18px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+</style>
+<section class="band alt"><div class="in"><h2>성향별 성적표</h2><p class="sub" id="scNote"></p><table><thead><tr><th>성향</th><th>채점</th><th>1순위 평균</th><th>전체 평균</th><th>최고</th></tr></thead><tbody id="score"></tbody></table><div id="prev"></div></div></section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:40px 56px}.two .row{margin-top:10px}
+.g{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.g b{font-family:Paperlogy;font-weight:700;font-size:17px;line-height:32px}.g .row{margin:0}
+.bar{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:10px;font-size:14px}.bar i{display:block;height:12px;border-radius:6px;background:var(--pop)}.pair{display:flex;gap:6px;align-items:center;margin-top:10px;font-size:14px}.pair span:last-child{margin-left:auto}.mt{margin-top:34px}
+</style>
+<section class="band"><div class="in two"><div><h2>번호 등급</h2><p class="sub" id="gNote"></p><div id="grades"></div></div>
+<div><h2>오래 쉬는 번호</h2><p class="sub">평균 주기를 가장 많이 넘긴 5개예요.</p><div id="rest"></div><h2 class="mt">자주 만나는 짝꿍</h2><p class="sub">한 회차에 같이 나온 횟수예요.</p><div id="pairs"></div></div></div></section>
+
+<style>#draws,#more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));column-gap:56px}.dr1{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.dr1>span:first-child{width:52px;font-size:13px;flex:none}.dr1 .row{gap:clamp(3px,1.2vw,6px);flex-wrap:nowrap}footer{font-size:13px;color:var(--sub)}footer a{color:inherit}</style>
+<section class="band alt"><div class="in"><h2>최근 당첨번호</h2><p class="sub">+ 뒤는 보너스 번호예요.</p><div id="draws" style="margin-top:12px"></div><details><summary>이전 회차 더 보기</summary><div id="more"></div></details></div></section></main>
+<style>#inst{margin-top:12px;min-height:44px;border:1.5px solid #241c00;border-radius:24px;background:#fffaf0;color:#241c00;padding:0 20px;font-weight:600;font-size:15px}
+#how{border:0;border-radius:20px;padding:24px;width:min(400px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}#how::backdrop{background:#000a}#how ol{list-style:none;padding:0;margin:16px 0 0}#how li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}#how svg{width:44px;height:44px;border-radius:12px;background:var(--soft);padding:9px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#how .x{width:100%;margin-top:18px;border:0;border-radius:24px;background:#ffd447;color:#241c00;font-weight:600;min-height:48px}</style>
+<dialog id="how"><h3 id="howT"></h3><ol id="howL"></ol><button class="x" id="howX">확인</button></dialog>
+<footer class="band"><div class="in"><p>재미로 보는 통계예요. 1192회부터의 당첨번호만 쓰고, 매주 일요일에 새 결과를 넣어요.</p><p id="sheet" hidden><a href="https://docs.google.com/spreadsheets/d/1UtMsjLHPtpFUUIF2y3X4-ki6riTBJrfBbwmiupVE13U/edit">로또 당첨번호 통계 시트 열기</a></p></div></footer>
+
+<script>
+// 당첨번호: [회차, 번호 6개(작은 순), 보너스]. 보너스를 모르면 0. 새 회차는 맨 아래 표시 줄 바로 위에 한 줄 추가.
+const DRAWS=[
+[1192,10,16,23,36,39,40,0],
+[1193,6,9,16,19,24,28,0],
+[1194,3,13,15,24,33,37,0],
+[1195,3,15,27,33,34,36,0],
+[1196,8,12,15,29,40,45,0],
+[1197,1,5,7,26,28,43,0],
+[1198,26,30,33,38,39,41,0],
+[1199,16,24,25,30,31,32,0],
+[1200,1,2,4,16,20,32,0],
+[1201,7,9,24,27,35,36,0],
+[1202,5,12,21,33,37,40,0],
+[1203,3,6,18,29,35,39,0],
+[1204,8,16,28,30,31,44,0],
+[1205,1,4,16,23,31,41,0],
+[1206,1,3,17,26,27,42,0],
+[1207,10,22,24,27,38,45,0],
+[1208,6,27,30,36,38,42,0],
+[1209,2,17,20,35,37,39,0],
+[1210,1,7,9,17,27,38,0],
+[1211,23,26,27,35,38,40,0],
+[1212,5,8,25,31,41,44,0],
+[1213,5,11,25,27,36,38,0],
+[1214,10,15,19,27,30,33,0],
+[1215,13,15,19,21,44,45,0],
+[1216,3,10,14,15,23,24,0],
+[1217,8,10,15,20,29,31,0],
+[1218,3,28,31,32,42,45,0],
+[1219,1,2,15,28,39,45,0],
+[1220,2,22,25,28,34,43,0],
+[1221,6,13,18,28,30,36,0],
+[1222,4,11,17,22,32,41,0],
+[1223,16,18,20,32,33,39,0],
+[1224,9,18,21,27,44,45,0],
+[1225,8,9,19,25,41,42,0],
+[1226,4,6,13,17,26,28,0],
+[1227,1,14,16,34,41,44,0],
+[1228,24,29,30,31,35,44,0],
+[1229,12,13,29,34,37,42,0],
+[1230,3,8,9,22,28,42,0],
+[1231,4,13,14,18,31,38,15],
+[1232,12,15,19,22,24,36,3],
+[1233,2,7,20,25,37,40,29],
+[1234,1,15,19,31,35,43,27],
+[1235,6,7,11,15,39,43,20],
+[1236,12,18,21,29,34,38,10],
+[1237,10,20,23,34,37,40,36],
+[1238,2,13,18,32,38,42,22],
+[1239,11,13,22,32,33,36,8],
+[1240,11,13,19,20,31,44,27],
+[1241,7,13,16,23,24,43,9],
+[1242,2,4,10,16,31,41,9],
+[1243,9,18,24,38,43,44,35],
+[1244,1,13,18,26,34,38,25],
+[1245,4,5,25,28,32,42,12],
+[1246,16,22,23,24,27,28,6],
+[1247,8,14,21,22,42,45,24],
+[1248,16,18,27,36,38,42,22],
+[1249,2,11,16,25,34,35,14],
+[1250,1,5,18,23,27,28,8],
+[1251,14,18,19,29,40,45,1],
+[1252,9,19,23,28,33,44,43],
+[1253,6,12,16,20,32,41,18],
+[1254,24,33,36,39,41,43,23],
+[1255,4,14,16,23,31,45,27],
+[1256,9,10,15,21,23,40,28],
+/* 새 회차는 이 줄 위에 */
+];
+// 실제로 기록해 둔 대표 게임 (규칙으로 다시 계산하지 않음)
+const SAVED={1257:{'평범형':[16,17,23,27,36,38],'공격형':[13,18,27,28,31,38],'역발상형':[3,13,17,30,37,38],'흐름형':[15,18,24,27,38,42],'짝꿍형':[4,16,20,31,32,41],'올스타형':[15,16,18,27,31,38],'무작위':[5,12,15,21,23,41]}};
+</script>
+<script id="engine">
+// 추천 규칙 v1. 같은 당첨번호를 넣으면 항상 같은 번호가 나온다.
+const S_NUMS=[27,28,31,38];
+const GR=['S','A+','A','B','C','D'];
+const KINDS=[
+ ['올스타형','등급, 짝꿍, 주기, 흐름 통계를 모두 반영해 2개 이상에 든 번호 추첨'],
+ ['평범형','출현 횟수 통계에서 자주 나온 번호를 고르게 추첨'],
+ ['공격형','종합 등급 통계에서 S와 A+ 번호만 추첨'],
+ ['역발상형','반복 주기 통계에서 평균보다 오래 쉰 번호 추첨'],
+ ['흐름형','지난 회차 통계에서 반복 번호, 옆 번호, 빠진 번호대 추첨'],
+ ['짝꿍형','동시 출현 통계에서 같이 자주 나온 번호 추첨'],
+ ['무작위','통계 반영 없이 무작위 추첨']];
+const band=n=>n>40?4:Math.floor((n-1)/10);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function combos(a,k,f){const c=[];(function go(i){if(c.length===k){f(c);return}for(let j=i;j<=a.length-(k-c.length);j++){c.push(a[j]);go(j+1);c.pop()}})(0)}
+function stats(D){
+  const last=D[D.length-1][0],N=[],pair={};
+  for(let n=1;n<=45;n++){
+    const f=D.filter(d=>d.slice(1,7).includes(n)).map(d=>d[0]);
+    const con=D.filter(d=>{const r=d.slice(1,7);return r.includes(n)&&(r.includes(n-1)||r.includes(n+1))}).length;
+    N[n]={n,cnt:f.length,con,cyc:f.length>1?(f[f.length-1]-f[0])/(f.length-1):99,seen:f.length?f[f.length-1]:0,rest:f.length?last-f[f.length-1]:D.length};
+  }
+  const L=N.slice(1);
+  for(const x of L)x.t=3+L.filter(y=>y.cnt>x.cnt).length+L.filter(y=>y.con>x.con).length+L.filter(y=>y.cyc<x.cyc).length;
+  [...L].sort((a,b)=>a.t-b.t||b.cnt-a.cnt||b.con-a.con||a.n-b.n).forEach((x,i)=>{x.rank=i+1;x.g=S_NUMS.includes(x.n)?0:i<8?1:i<12?2:i<25?3:i<36?4:5;x.ratio=x.rest/x.cyc});
+  for(const d of D)combos(d.slice(1,7),2,c=>{const k=c[0]*100+c[1];pair[k]=(pair[k]||0)+1});
+  const P=(a,b)=>pair[Math.min(a,b)*100+Math.max(a,b)]||0;
+  const top=Object.entries(pair).map(([k,v])=>[Math.floor(k/100),k%100,v]).sort((a,b)=>b[2]-a[2]||N[a[0]].rank+N[a[1]].rank-N[b[0]].rank-N[b[1]].rank);
+  return{N,L,P,top,last,prev:D[D.length-1].slice(1,7)};
+}
+function picks(D){
+  const s=stats(D),{N,L,P,top,prev}=s,out={};
+  const ps=r=>{let t=0;for(let i=0;i<5;i++)for(let j=i+1;j<6;j++)t+=P(r[i],r[j]);return t};
+  // 평소 당첨번호 모양: 합계 110~165, 홀수 2~4개, 번호대 4곳 이상, 3연속 없음
+  const ok=(r,lo=110,hi=165,b=4)=>{const t=sum(r),o=r.filter(x=>x%2).length;if(t<lo||t>hi||o<2||o>4||new Set(r.map(band)).size<b)return false;for(let i=2;i<6;i++)if(r[i]-r[i-2]===2)return false;return true};
+  // 점수 순으로 5게임, 서로 3개까지만 겹치게
+  const five=(c,max=3)=>{for(const x of c)x[2]=x[1].reduce((t,n)=>t*46+n,0);c.sort((a,b)=>b[0]-a[0]||a[2]-b[2]);const o=[];for(let m=max;m<6&&o.length<5;m++)for(const[,r]of c){if(o.length>=5)break;if(o.every(q=>q.filter(x=>r.includes(x)).length<=m))o.push(r)}return o};
+  const run=(pool,score,test)=>{const c=[];combos([...pool].sort((a,b)=>a-b),6,r=>{if(test(r))c.push([score(r),[...r]])});return five(c)};
+  const byRank=[...L].sort((a,b)=>a.rank-b.rank);
+  out['평범형']=run(byRank.slice(0,20).map(x=>x.n),r=>sum(r.map(x=>N[x].cnt)),r=>ok(r));
+  {const c=[];combos(byRank.filter(x=>x.g===1).map(x=>x.n),2,a=>c.push([-sum(a.map(x=>N[x].rank)),[...S_NUMS,...a].sort((x,y)=>x-y)]));out['공격형']=five(c,5)}
+  out['역발상형']=run([...L].sort((a,b)=>b.ratio-a.ratio||a.rank-b.rank).slice(0,14).map(x=>x.n),r=>sum(r.map(x=>N[x].ratio)),r=>ok(r,90,185,3));
+  {const nb=[...new Set(prev.flatMap(x=>[x-1,x+1]))].filter(x=>x>0&&x<46&&!prev.includes(x));
+   const sa=S_NUMS.filter(x=>!prev.includes(x)),miss=[0,1,2,3,4].filter(b=>!prev.some(x=>band(x)===b));
+   const mb=L.filter(x=>miss.length?miss.includes(band(x.n)):x.g<=3).map(x=>x.n),hi=L.filter(x=>x.g<=2).map(x=>x.n),seen=new Set,c=[];
+   const sp=[];if(sa.length>1)combos(sa,2,a=>sp.push([...a]));else sp.push([...sa,...S_NUMS.filter(x=>!sa.includes(x))].slice(0,2));
+   for(const a of prev)for(const b of nb)for(const t of sp)for(const m of mb)for(const h of hi){const r=[...new Set([a,b,...t,m,h])].sort((x,y)=>x-y);if(r.length<6)continue;const k=r.join();if(seen.has(k)||!ok(r,100,175))continue;seen.add(k);
+     c.push([sum(r.map(x=>6-N[x].g+Math.min(N[x].ratio,2)))+ps(r)/5,r])}
+   out['흐름형']=five(c)}
+  {const deg=n=>sum(L.map(y=>y.n===n?0:P(n,y.n)).sort((a,b)=>b-a).slice(0,5));
+   out['짝꿍형']=run([...L].sort((a,b)=>deg(b.n)-deg(a.n)||a.rank-b.rank).slice(0,22).map(x=>x.n),ps,r=>ok(r))}
+  {const t20=new Set(top.slice(0,20).flatMap(x=>[x[0],x[1]])),why=n=>(N[n].g<=2)+t20.has(n)+(N[n].ratio>=1)+(prev.some(x=>Math.abs(x-n)<=1));
+   const pool=L.filter(x=>why(x.n)>=2).sort((a,b)=>why(b.n)-why(a.n)||a.rank-b.rank).slice(0,18).map(x=>x.n);
+   out['올스타형']=run(pool,r=>sum(r.map(x=>why(x)*2+(6-N[x].g)/2))+ps(r)/5,r=>ok(r));s.why=why}
+  {let z=(s.last+1)*2654435761>>>0;const rnd=()=>{z=z+0x6D2B79F5|0;let t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+   out['무작위']=Array.from({length:5},()=>{const a=Array.from({length:45},(_,i)=>i+1);return Array.from({length:6},()=>a.splice(Math.floor(rnd()*a.length),1)[0]).sort((x,y)=>x-y)})}
+  return{...s,out,ok};
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),ball=(n,m)=>`<span class="b ${m?'miss':'b'+band(n)}">${n}</span>`;
+const day=k=>{const d=new Date(2023,0,7+7*(k-1049));return`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`};
+const games=(k,o)=>{const s=SAVED[k],r={};for(const[n]of KINDS)r[n]=s?[s[n],...o[n].filter(g=>g.join()!==s[n].join())].slice(0,3):o[n].slice(0,3);return r};
+const now=picks(DRAWS),next=now.last+1,G=games(next,now.out),L=DRAWS[DRAWS.length-1],{N}=now;
+$('ttl').textContent=next+'회 추천 번호';$('when').textContent=day(next)+' 토요일 추첨';
+$('lastT').textContent=`지난 ${now.last}회 당첨번호`;$('lastB').innerHTML=L.slice(1,7).map(n=>ball(n)).join('')+(L[7]?'<span class="plus">+</span>'+ball(L[7]):'');
+// 직접 뽑기형: 추첨 통에서 뽑은 게임. 회차마다 5게임까지 저장소(hand)에 남긴다
+const mem=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+// 화면 이름: 평범형은 출현형, 올스타형은 종합형으로 보여 준다 (저장된 기록과 규칙의 이름은 그대로)
+const label=k=>({'평범형':'출현형','올스타형':'종합형'})[k]||k;
+const HAND='직접 뽑기형',good=x=>x&&Number.isInteger(x.r)&&Array.isArray(x.g)&&x.g.length===6&&new Set(x.g).size===6&&x.g.every(n=>Number.isInteger(n)&&n>0&&n<46);
+let hand=(mem('lotto-hand')||[]).filter(good),store=null,onHand=()=>{};
+const mine=k=>hand.filter(x=>x.r===k).sort((a,b)=>b.at-a.at).slice(0,5);
+// 토요일 저녁 8시(판매 마감) 뒤에 뽑은 게임은 다음 회차 것으로 기록
+const turn=()=>Date.now()>=Date.UTC(2023,0,7+7*(next-1049),11)?next+1:next;
+const keep=()=>{mem('lotto-hand',hand);onHand()};
+const send=x=>store&&store.doc('hand/'+x.id).set({r:x.r,g:x.g,at:x.at,mode:x.mode||'',pin:!!x.pin}).then(()=>{x.ok=1;mem('lotto-hand',hand)}).catch(()=>{});
+const addHand=(g,mode)=>{const at=Date.now(),k=turn(),x={id:k+'-'+at,r:k,g,at,mode},m=mine(k);if(m.length>4){const old=m.filter(y=>!y.pin).pop();if(!old)return false;dropHand(old.id)}hand.push(x);keep();send(x);return true};
+const dropHand=id=>{hand=hand.filter(x=>x.id!==id);keep();if(store)store.doc('hand/'+id).delete().catch(()=>{})};
+(async()=>{const db=window.claude?.use&&await window.claude.use('db');if(!db)return;let first=true;
+db.collection('hand').onSnapshot(s=>{if(s.metadata?.fromCache)return;const got=s.docs.map(d=>({...d.data(),id:d.id,ok:1})).filter(good),ids=new Set(got.map(x=>x.id)),own=hand.filter(x=>!x.ok&&!ids.has(x.id));hand=[...got,...own];store=db;document.getElementById('sheet').hidden=false;if(first){first=false;own.forEach(send)}keep()},()=>{})})().catch(()=>{});
+// 추첨 통
+{const R=[27,24,22,19,17,15],C=['#f7b500','#2f7fe6','#e2464c','#6f7480','#4c9e35'],p=now.L.map((x,i)=>({n:x.n,r:R[x.g],x:210+Math.cos(i*2.4)*(12+i*3),y:170+Math.sin(i*2.4)*(12+i*3)}));
+for(let t=0;t<700;t++){for(const a of p)a.y+=t<560?1.1:.15;for(let q=0;q<3;q++){for(let i=0;i<45;i++)for(let j=i+1;j<45;j++){const a=p[i],b=p[j],dx=b.x-a.x||.01,dy=b.y-a.y,d=Math.hypot(dx,dy),o=a.r+b.r+.6-d;if(o>0){const u=dx/d*o/2,v=dy/d*o/2;a.x-=u;a.y-=v;b.x+=u;b.y+=v}}
+for(const a of p){const dx=a.x-210,dy=a.y-196,d=Math.hypot(dx,dy),m=176-a.r;if(d>m){a.x=210+dx/d*m;a.y=196+dy/d*m}}}}
+const sv=$('drum');sv.innerHTML=`<path d="M118 350h184l34 100H84z" fill="#241c00"/><rect x="60" y="446" width="300" height="14" rx="7" fill="#241c00"/><circle cx="210" cy="196" r="188" fill="#241c00"/><circle cx="210" cy="196" r="179" fill="#fffaf0"/><path d="M210 17a179 179 0 0 1 0 358 210 210 0 0 0 0-358z" fill="#f3e6bd" opacity=".55"/><circle cx="210" cy="412" r="27" fill="#fffaf0"/><g id="balls">`+p.map(a=>`<g role="button" tabindex="0" data-n="${a.n}" aria-label="${a.n}번 기록 보기"><circle r="${a.r}" fill="${C[band(a.n)]}"/><text y="1" fill="${a.n<11?'#2b2100':'#fff'}">${a.n}</text></g>`).join('')+`</g><path d="M78 120a150 150 0 0 1 66-66" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".9" pointer-events="none"/>`;
+const el={};for(const a of p){el[a.n]=sv.querySelector(`[data-n="${a.n}"]`);a.vx=a.vy=a.g=0;a.in=true}
+const put=(a,s=1)=>el[a.n].setAttribute('transform',`translate(${a.x.toFixed(1)} ${a.y.toFixed(1)}) rotate(${a.g.toFixed(0)}) scale(${s.toFixed(2)})`);p.forEach(a=>put(a));
+const show=n=>{document.querySelectorAll('#drum .on').forEach(e=>e.classList.remove('on'));document.querySelector(`#drum [data-n="${n}"]`).classList.add('on');const x=N[n],m=now.L.filter(y=>y.n!==n).sort((a,b)=>now.P(n,b.n)-now.P(n,a.n)||a.rank-b.rank)[0];
+$('info').innerHTML=`<b>${n}번, ${GR[x.g]}등급</b><p>${DRAWS.length}회 중 ${x.cnt}번 나왔고, 평균 ${x.cyc.toFixed(1)}회마다 나와요. ${x.rest?`지금 ${x.rest}회째 쉬는 중이에요.`:'지난 회차에 나왔어요.'} 짝꿍은 ${m.n}번(${now.P(n,m.n)}번 같이)이에요.</p>`};
+$('drum').addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(g)show(+g.dataset.n)});$('drum').addEventListener('keydown',e=>{const g=e.target.closest('[data-n]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(+g.dataset.n)}});
+show([...now.L].filter(x=>x.g===0).sort((a,b)=>b.ratio-a.ratio)[0].n);
+// 추첨 게임: 등급별 가중치로 하나씩 뽑는다
+const avg=DRAWS.length*6/45,real=GR.map((_,i)=>{const q=now.L.filter(x=>x.g===i);return sum(q.map(x=>x.cnt))/q.length/avg}),W={real,boost:[6,5,4,3,2,1],even:[1,1,1,1,1,1]};
+const near=n=>now.prev.some(x=>Math.abs(x-n)<=1),gone=[0,1,2,3,4].filter(b=>!now.prev.some(x=>band(x)===b)),deg=n=>sum(now.L.map(y=>y.n===n?0:now.P(n,y.n)).sort((a,b)=>b-a).slice(0,5));
+const pull={'평범형':n=>N[n].cnt**2,'공격형':n=>[14,8,2,.4,.15,.1][N[n].g],'역발상형':n=>N[n].ratio**2+.05,'흐름형':n=>(near(n)?6:0)+(N[n].g===0&&!now.prev.includes(n)?8:0)+(gone.includes(band(n))?3:0)+.3,'짝꿍형':(n,o)=>o.length?sum(o.map(x=>now.P(x,n)))**2+.05:deg(n)**2,'올스타형':n=>now.why(n)**3+.05};
+for(const k in W)pull[k]=n=>W[k][N[n].g];
+const shape={'평범형':1,'짝꿍형':1,'올스타형':1};
+const NAME={even:'랜덤',real:'등급 살짝',boost:'등급 팍팍'};
+// 여섯 개를 순서대로 정한다. 모양을 맞추는 성향은 맞을 때까지 다시 정한다
+const plan=()=>{let o;for(let t=0;t<3000;t++){o=[];while(o.length<6){const q=now.L.map(x=>x.n).filter(n=>!o.includes(n)),w=q.map(n=>pull[mode](n,o));let z=Math.random()*sum(w),k=0;while(k<q.length-1&&(z-=w[k])>=0)k++;o.push(q[k])}if(!shape[mode]||now.ok([...o].sort((a,b)=>a-b)))break}return o};
+$('soft').textContent=`S가 D보다 ${Math.round(real[0]/real[5])}배쯤 잘`;let mode=mem('lotto-mode2');if(!pull[mode])mode='올스타형';
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const setMode=m=>{mode=m;mem('lotto-mode2',m);for(const b of $('modes').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===m)};setMode(mode);
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!on)setMode(b.dataset.m)});
+const mix=g=>GR.map((k,i)=>[k,g.filter(n=>N[n].g===i).length]).filter(x=>x[1]).map(x=>x[0]+' '+x[1]+'개').join(', ');
+const when=a=>{const d=new Date(a);return`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`},kind=m=>NAME[m]||(pull[m]?label(m):'직접 뽑기');
+// 이번 회차 5게임을 먼저, 자리가 남으면 지난 회차에 뽑은 것도 보여 준다
+const recent=()=>{const k=turn(),m=mine(k);return[...m,...hand.filter(x=>x.r<k).sort((a,b)=>b.at-a.at)].slice(0,5)};
+const drawLog=()=>{const m=recent(),k=turn();$('log').hidden=!m.length;$('lt').textContent='최근 뽑은 번호';$('lg').innerHTML=m.map(x=>`<div class="it"><div class="m"><span><b>${x.r}회 ${kind(x.mode)}</b>, ${when(x.at)}</span>${x.r>=k?`<button data-p="${m.indexOf(x)}" aria-pressed="${!!x.pin}">${x.pin?'고정됨':'고정'}</button><button data-i="${m.indexOf(x)}">빼기</button>`:''}</div><div class="row">${x.g.map(n=>ball(n)).join('')}</div></div>`).join('')};
+onHand=drawLog;drawLog();$('lg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=recent()[b.dataset.i??b.dataset.p];if(!x)return;if(b.dataset.p){x.pin=!x.pin;x.ok=0;keep();send(x)}else dropHand(x.id)});
+$('lc').addEventListener('click',async e=>{const b=e.target;try{await navigator.clipboard.writeText(recent().map(x=>`${x.r}회 ${kind(x.mode)}: ${x.g.join(', ')}`).join('\n'));b.textContent='복사했어요'}catch{b.textContent='복사 안 됨'}setTimeout(()=>b.textContent='복사',1600)});
+let on=false,out=[],fly=null,wait=0,calm=0,raf=0,lastT=0,bank=0;
+const slots=()=>{$('slots').innerHTML=[0,1,2,3,4,5].map(i=>out[i]?ball(out[i]):'<i></i>').join('')};slots();
+let line6=[];
+const land=a=>{if(out.length)el[out[out.length-1]].style.display='none';out.push(a.n);a.x=210;a.y=412;a.g=0;put(a,23/a.r);const s=$('slots').children[out.length-1];s.outerHTML=ball(a.n);show(a.n);
+  if(out.length<6)$('say').textContent=`${out.length}번째 공, ${a.n}번 (${GR[N[a.n].g]}등급)`;else{const g=[...out].sort((x,y)=>x-y);on=false;calm=190;out.forEach(n=>el[n].classList.remove('out'));$('slots').innerHTML=g.map(n=>ball(n)).join('');const saved=addHand(g,mode);$('say').textContent=mix(g)+' 나왔어요!'+(saved?'':' 5게임이 모두 고정돼 있어 기록하지 못했어요.');$('go').disabled=false;$('go').textContent='다시 뽑기';$('skip').hidden=true}};
+const take=()=>{const n=line6[out.length],a=p.find(x=>x.n===n);a.in=false;el[a.n].classList.add('out');el[a.n].parentNode.append(el[a.n]);return a};
+function step(){const q=p.filter(a=>a.in);
+  for(const a of q){const dx=a.x-210,dy=a.y-196;a.vy+=.4;
+    if(on){a.vx+=-dy*.0034+(Math.random()-.5)*1.3;a.vy+=dx*.0034+(Math.random()-.5)*.9;if(dy>40&&Math.abs(dx)<110)a.vy-=Math.random()*3.1}
+    const v=Math.hypot(a.vx,a.vy),k=(v>11?11/v:1)*(on?.993:.95);a.vx*=k;a.vy*=k;a.x+=a.vx;a.y+=a.vy;if(on)a.g=(a.g+a.vx*2.4+540)%360-180;else a.g*=.9}
+  for(let t=0;t<(on?2:4);t++){for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++){const a=q[i],b=q[j],dx=b.x-a.x||.01,dy=b.y-a.y,m=a.r+b.r+.6;if(Math.abs(dx)>m||Math.abs(dy)>m)continue;const d=Math.hypot(dx,dy)||.01,o=m-d;if(o<=0)continue;const u=dx/d,v=dy/d;a.x-=u*o/2;a.y-=v*o/2;b.x+=u*o/2;b.y+=v*o/2;const s=(b.vx-a.vx)*u+(b.vy-a.vy)*v;if(s<0){const f=-s*(on?.9:.5);a.vx-=u*f;a.vy-=v*f;b.vx+=u*f;b.vy+=v*f}}
+    for(const a of q){const dx=a.x-210,dy=a.y-196,d=Math.hypot(dx,dy),m=176-a.r;if(d>m){const u=dx/d,v=dy/d,s=a.vx*u+a.vy*v;a.x=210+u*m;a.y=196+v*m;if(s>0){a.vx-=u*s*(on?1.75:1);a.vy-=v*s*(on?1.75:1)}}}}
+  if(fly){const f=fly,k=Math.min(1,++f.t/30),e=k*k*(3-2*k);f.a.x=f.x+(210-f.x)*Math.min(1,e*1.35);f.a.y=f.y+(412-f.y)*e;f.a.g*=.88;put(f.a,1+Math.sin(k*3.14)*.35+(23/f.a.r-1)*k);if(k===1){fly=null;wait=42;land(f.a)}}
+  else if(on&&--wait<=0){const a=take();fly={a,x:a.x,y:a.y,t:0}}
+  if(!on&&calm)calm--;
+  for(const a of q)put(a)}
+function loop(now){if(!lastT)lastT=now;bank=Math.min(bank+now-lastT,60);lastT=now;while(bank>=16.6){step();bank-=16.6}if(on||fly||calm)raf=requestAnimationFrame(loop);else raf=0}
+const finish=()=>{if(fly){const a=fly.a;fly=null;land(a)}while(on)land(take())};
+$('skip').addEventListener('click',finish);
+$('go').addEventListener('click',()=>{if(on)return;for(const n of out){const a=p.find(x=>x.n===n);a.in=true;a.x=210+(Math.random()-.5)*120;a.y=70+Math.random()*50;a.vx=a.vy=0;el[n].style.display='';el[n].classList.remove('out')}
+  out=[];line6=plan();slots();on=true;calm=0;wait=105;$('go').disabled=true;$('go').textContent='뽑는 중';$('say').textContent='공을 섞고 있어요';$('skip').hidden=false;if(still.matches){finish();for(const a of p)if(a.in)put(a);return}lastT=0;bank=0;if(!raf)raf=requestAnimationFrame(loop)});
+}
+// 성향 카드
+const card=(k,d,gs,win)=>`<article class="kind"><div class="t"><h3>${label(k)}${win?'':`<small>${d}</small>`}</h3>${win?'':`<button class="cp" data-k="${k}">복사</button>`}</div><div>${gs.map((g,i)=>{const h=win&&g.filter(n=>win.includes(n)).length;return`<div class="row"><span class="no">${i+1}순위</span>${g.map(n=>ball(n,win&&!win.includes(n))).join('')}${win?`<span class="hit">${h}개</span>`:''}</div>`}).join('')}</div></article>`;
+$('kinds').innerHTML=KINDS.filter(k=>k[0]!=='무작위').map(([k,d])=>card(k,d,G[k])).join('');
+$('kinds').addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;try{await navigator.clipboard.writeText(`${next}회 ${label(b.dataset.k)}\n`+G[b.dataset.k].map(g=>g.join(', ')).join('\n'));b.textContent='복사했어요'}catch{b.textContent='복사 안 됨'}setTimeout(()=>b.textContent='복사',1600)});
+// 성적표: 1257회부터, 그 회차 직전까지의 번호만으로 뽑은 게임을 채점
+const acc={};for(const[k]of KINDS)acc[k]={n:0,a:0,f:0,m:0};
+const todo=DRAWS.map((d,i)=>[d,i]).filter(x=>x[0][0]>=1257),draw=()=>{const done=acc['무작위'].n,hc=acc[HAND]={n:0,a:0,f:0,m:0},rows=[...KINDS.slice(0,-1),[HAND],KINDS[6]];for(const[d]of todo.slice(0,done)){const q=mine(d[0]);if(!q.length)continue;const h=q.map(x=>x.g.filter(n=>d.slice(1,7).includes(n)).length);hc.n++;hc.f+=h[0];hc.a+=sum(h)/h.length;hc.m=Math.max(hc.m,...h)}const best=Math.max(...rows.map(([k])=>acc[k].n?acc[k].f/acc[k].n:0));
+$('score').innerHTML=rows.map(([k])=>{const c=acc[k];return`<tr class="${c.n&&c.f/c.n===best&&best>0?'top':''}"><td>${label(k)}</td><td>${c.n}회</td><td>${c.n?(c.f/c.n).toFixed(2):'-'}</td><td>${c.n?(c.a/c.n).toFixed(2):'-'}</td><td>${c.n?c.m+'개':'-'}</td></tr>`}).join('');
+$('scNote').textContent=done?`맞은 개수의 평균이에요. 아무 번호나 고르면 평균 0.8개예요. 1순위 평균이 가장 높은 성향은 색으로 표시했어요.`:`${next}회 추첨이 끝나면 첫 성적이 나와요. 직접 뽑은 게임도 같이 채점해요. 아무 번호나 고르면 평균 0.8개를 맞혀요.`;
+const z=done&&todo[done-1][0],q=z?mine(z[0]):[],el=$('prevHand');if(el)el.innerHTML=q.length?card(HAND,'',q.map(x=>x.g),z.slice(1,7)):''};
+draw();{const f=onHand;onHand=()=>{f();draw()}}
+(function step(i){if(i>=todo.length)return;const[d,x]=todo[i],w=d.slice(1,7),g=games(d[0],picks(DRAWS.slice(0,x)).out);
+for(const[k]of KINDS){const h=g[k].map(r=>r.filter(n=>w.includes(n)).length),c=acc[k];c.n++;c.f+=h[0];c.a+=sum(h)/h.length;c.m=Math.max(c.m,...h)}
+if(i===todo.length-1){$('prev').innerHTML=`<h2 class="mt">${d[0]}회 추천 채점</h2><p class="sub">색이 있는 공이 맞은 번호예요.</p><div class="kinds">${KINDS.map(([k,t])=>card(k,t,g[k],w)).join('')}<div id="prevHand"></div></div>`;draw()}
+setTimeout(step,0,i+1)})(0);
+// 번호 상태
+$('gNote').textContent=`출현 횟수, 연속번호, 반복 주기까지 여러 통계를 거쳐 높은 점수로 선정된 번호일수록 등급이 높아요. S는 상위권에서 직접 고른 4개예요. (${DRAWS[0][0]}~${now.last}회 기준)`;
+$('grades').innerHTML=GR.map((g,i)=>`<div class="g"><b>${g}</b><div class="row">${now.L.filter(x=>x.g===i).map(x=>ball(x.n)).join('')}</div></div>`).join('');
+const rs=[...now.L].sort((a,b)=>b.ratio-a.ratio).slice(0,5),mx=Math.max(...rs.map(x=>x.rest));
+$('rest').innerHTML=rs.map(x=>`<div class="bar">${ball(x.n)}<i style="width:${x.rest/mx*100}%"></i><span>${x.rest}회째, 평소 ${x.cyc.toFixed(1)}회</span></div>`).join('');
+$('pairs').innerHTML=now.top.slice(0,5).map(p=>`<div class="pair">${ball(p[0])}${ball(p[1])}<span>${p[2]}번</span></div>`).join('');
+const line=d=>`<div class="dr1"><span>${d[0]}회</span><div class="row">${d.slice(1,7).map(n=>ball(n)).join('')}${d[7]?'<span>+</span>'+ball(d[7]):''}</div></div>`,rv=[...DRAWS].reverse();
+$('draws').innerHTML=rv.slice(0,8).map(line).join('');$('more').innerHTML=rv.slice(8).map(line).join('');
+}
+</script><script>
+// 홈 화면에 앱으로 설치
+{
+const $=i=>document.getElementById(i),ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),kakao=/KAKAOTALK/i.test(ua),inapp=kakao||/Instagram|FBAN|FBAV|NAVER\(|Line\/|DaumApps/i.test(ua),phone=ios||/Android/.test(ua);
+const P={share:'<path d="M12 15V3m0 0L8 7m4-4 4 4M6 11H5v10h14V11h-1"/>',add:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8m-4-4h8"/>',ok:'<path d="m5 13 5 5L20 7"/>',menu:'<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3.5"/>',open:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'};
+const guide=(t,l)=>{$('howT').textContent=t;$('howL').innerHTML=l.map(([i,x])=>`<li><svg viewBox="0 0 24 24" aria-hidden="true">${P[i]}</svg><span>${x}</span></li>`).join('');$('how').showModal()};
+const app=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+let ask=null;if(!app()&&phone)$('inst').hidden=false;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(!app())$('inst').hidden=false});
+addEventListener('appinstalled',()=>{ask=null;$('inst').hidden=true});
+$('howX').addEventListener('click',()=>$('how').close());
+$('inst').addEventListener('click',async()=>{
+  if(ask){const a=ask;ask=null;a.prompt();const c=await a.userChoice;if(c.outcome==='accepted')$('inst').hidden=true;return}
+  if(kakao){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);guide('브라우저에서 열어 주세요',[['open',(ios?'사파리가':'크롬이')+' 열리면 거기서 설치 버튼을 다시 눌러 주세요.'],['menu','안 열리면 카카오톡 화면의 메뉴에서 다른 브라우저로 열기를 눌러 주세요.']]);return}
+  if(inapp){guide('브라우저에서 열어 주세요',[['menu','이 화면의 메뉴를 눌러 주세요.'],['open',(ios?'사파리로':'크롬으로')+' 열기를 고른 뒤 설치 버튼을 다시 눌러 주세요.']]);return}
+  if(ios){guide('홈 화면에 추가하기',[['share','공유 버튼을 눌러 주세요. 안 보이면 점 세 개 메뉴 안에 있어요.'],['add','홈 화면에 추가를 눌러 주세요.'],['ok','오른쪽 위 추가를 누르면 끝나요.']]);return}
+  guide('홈 화면에 추가하기',[['menu','브라우저의 점 세 개 메뉴를 눌러 주세요.'],['add','홈 화면에 추가 또는 앱 설치를 눌러 주세요.'],['ok','설치를 누르면 끝나요. 이미 설치했다면 홈 화면에서 열어 주세요.']])});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
