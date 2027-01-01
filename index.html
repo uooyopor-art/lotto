@@ -364,7 +364,7 @@ $('go').addEventListener('click',()=>{if(on)return;for(const n of out){const a=p
   line6=plan();out=[...lock];view=[...lock];for(const n of lock){p.find(x=>x.n===n).in=false;el[n].style.display='none'}clearTimeout(endT);$('slots').classList.remove('fin');slots();on=true;calm=0;wait=46;$('go').disabled=$('go').hidden=true;began=Date.now();$('say').textContent='공을 섞고 있어요';$('skip').hidden=false;if(still.matches){finish();for(const a of p)if(a.in)put(a);return}lastT=0;bank=0;if(!raf)raf=requestAnimationFrame(loop)});
 }
 // 고른 부분만 그림 한 장으로 만들어 저장하거나 공유한다
-const SITE='https://uooyopor-art.github.io/lotto/',SHOT={};let shN=0,shB=null,shName='';
+const SITE='https://uooyopor-art.github.io/lotto/',SHOT={};let shN=0,shB=null,shIos=false,shName='';
 const shot=(k,d,gs,win,wk)=>{const id='s'+shN++;SHOT[id]={t:label(k),w:wk+'회'+(win?' 채점':''),d:win?'색이 있는 공이 맞은 번호':d,rows:gs.map((g,i)=>({l:k===HAND?i+1+'번째':i+1+'순위',b:g.map(n=>({n,off:win&&!win.includes(n)})),r:win?g.filter(n=>win.includes(n)).length+'개':''}))};return id};
 const say1=t=>{const o=$('toast');o.textContent=t;o.hidden=false;clearTimeout(say1.t);say1.t=setTimeout(()=>o.hidden=true,2200)};
 const BC=['#f7b500','#2f7fe6','#e2464c','#6f7480','#4c9e35'];
@@ -393,10 +393,12 @@ const draw1=async o=>{const W=1080,p=64,F=(z,w=400,f='Paperlogy')=>`${w} ${z}px 
 let save=null;(async()=>{save=window.claude?.use&&await window.claude.use('downloads')||null})().catch(()=>{});
 const openShot=async o=>{let b;try{b=await draw1(o)}catch{b=null}if(!b){say1('이미지를 만들지 못했어요');return}
  shName=`로또_${o.w}_${o.t}.png`.replace(/\s+/g,'_');shB=new File([b],shName,{type:'image/png'});if($('shI').src)URL.revokeObjectURL($('shI').src);$('shI').src=URL.createObjectURL(b);$('shI').alt=`${o.w} ${o.t} 이미지`;$('shT').textContent=o.t;
- let can=false;try{can=!!navigator.canShare?.({files:[shB]})}catch{}$('shG').hidden=!can;const ph=/iPhone|iPad|Android/.test(navigator.userAgent);$('shP').textContent=ph?'그림을 길게 눌러도 저장할 수 있어요.':'';$('shP').hidden=!ph;$('sh').showModal()};
+ let can=false;try{can=!!navigator.canShare?.({files:[shB]})}catch{}// 아이폰은 공유 창의 '이미지 저장'으로만 사진 앱에 들어간다
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),ad=/Android/.test(ua);shIos=ios&&can;$('shG').hidden=!can;$('shS').textContent=ios||ad?'사진에 저장':'저장하기';
+ $('shP').textContent=shIos?"'사진에 저장'을 누르고 '이미지 저장'을 고르세요.":ios?'그림을 길게 눌러 사진 앱에 저장하세요.':'';$('shP').hidden=!ios;$('sh').showModal()};
 $('shX').addEventListener('click',()=>$('sh').close());$('sh').addEventListener('click',e=>{if(e.target===$('sh'))$('sh').close()});
 $('shG').addEventListener('click',async()=>{try{await navigator.share({files:[shB]})}catch(e){if(e.name!=='AbortError'){$('shP').hidden=false;$('shP').textContent='여기서는 바로 공유할 수 없어요. 저장해서 보내 주세요.'}}});
-$('shS').addEventListener('click',async()=>{try{if(save){await save.save({filename:shName,data:shB});return}const a=document.createElement('a');a.href=$('shI').src;a.download=shName;a.click();$('shP').hidden=false;$('shP').textContent='저장했어요. 안 보이면 그림을 길게 눌러 저장해 주세요.'}catch{$('shP').hidden=false;$('shP').textContent='저장하지 못했어요. 그림을 길게 눌러 저장해 주세요.'}});
+$('shS').addEventListener('click',async()=>{if(shIos){try{await navigator.share({files:[shB]})}catch(e){if(e.name!=='AbortError')$('shP').textContent='그림을 길게 눌러 사진 앱에 저장하세요.'}return}try{if(save){await save.save({filename:shName,data:shB});return}const a=document.createElement('a');a.href=$('shI').src;a.download=shName;a.click();$('shP').hidden=false;$('shP').textContent=/Android/.test(navigator.userAgent)?'저장했어요. 갤러리의 다운로드 앨범에서 볼 수 있어요.':'저장했어요.'}catch{$('shP').hidden=false;$('shP').textContent='저장하지 못했어요. 그림을 길게 눌러 저장해 주세요.'}});
 // 사이트 주소 공유
 $('shOn').addEventListener('click',async()=>{try{if(navigator.share){await navigator.share({title:'로또 추천 노트',text:'로봇이 이번 주 로또 번호를 뽑아 줘요',url:SITE});return}}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(SITE);say1('주소를 복사했어요. 붙여넣어 보내 주세요')}catch{say1('uooyopor-art.github.io/lotto')}});
