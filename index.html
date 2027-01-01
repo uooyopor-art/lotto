@@ -219,30 +219,43 @@ function stats(D){
   const top=Object.entries(pair).map(([k,v])=>[Math.floor(k/100),k%100,v]).sort((a,b)=>b[2]-a[2]||N[a[0]].rank+N[a[1]].rank-N[b[0]].rank-N[b[1]].rank);
   return{N,L,P,top,last,prev:D[D.length-1].slice(1,7)};
 }
+// 번호별 흐름: 자기 반복 주기에 가까운 정도에, 지난 회차 번호는 연달아 나온 비율을 곱한다
+function rhythm(D,N,late){
+  const A=D.map(d=>d.slice(1,7)),rp=Array(46).fill(0),fr=Array(46).fill(0);
+  for(let i=0;i<A.length-1;i++)for(const n of A[i]){fr[n]++;if(A[i+1].includes(n))rp[n]++}
+  const rb=sum(rp)/sum(fr)||.15;
+  return N.map(x=>{let q=Math.log((x.rest+1)/x.cyc);if(late&&q>0)q=0;return(.25+.75*Math.exp(-q*q/.9))*(x.rest?1:1+(rp[x.n]+4*rb)/(fr[x.n]+4)/rb)});
+}
+// 실제 당첨번호가 바로 앞 회차와 겹친 개수별 횟수
+function carry(D){const C=[0,0,0,0,0,0,0];for(let i=1;i<D.length;i++)C[D[i].slice(1,7).filter(n=>D[i-1].slice(1,7).includes(n)).length]++;return C}
 function picks(D,X=Array(46).fill(0),KK=[3,2.5,2]){
   const s=stats(D),{N,L,P,top,prev}=s,out={};
+  // 1258회 추천부터 흐름과 겹침 비율을 함께 본다
+  const live=s.last>=1257,F=live?rhythm(D,N):Array(46).fill(0),C=carry(D),ct=sum(C)||1,Q=C.map(c=>Math.floor(3*c/ct)),want=[];
+  {const rest=C.map((c,i)=>[3*c/ct-Q[i],i]).sort((a,b)=>b[0]-a[0]);for(let i=0;sum(Q)<3;i++)Q[rest[i][1]]++;C.map((c,i)=>[c,i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{for(let k=0;k<Q[i];k++)want.push(i)})}
   const ps=r=>{let t=0;for(let i=0;i<5;i++)for(let j=i+1;j<6;j++)t+=P(r[i],r[j]);return t};
   // 평소 당첨번호 모양: 합계 110~165, 홀수 2~4개, 번호대 4곳 이상, 3연속 없음
   const ok=(r,lo=110,hi=165,b=4)=>{const t=sum(r),o=r.filter(x=>x%2).length;if(t<lo||t>hi||o<2||o>4||new Set(r.map(band)).size<b)return false;for(let i=2;i<6;i++)if(r[i]-r[i-2]===2)return false;return true};
   // 점수 순으로 5게임, 서로 3개까지만 겹치게
-  const five=(c,max=3)=>{for(const x of c)x[2]=x[1].reduce((t,n)=>t*46+n,0);c.sort((a,b)=>b[0]-a[0]||a[2]-b[2]);const o=[];for(let m=max;m<6&&o.length<5;m++)for(const[,r]of c){if(o.length>=5)break;if(o.every(q=>q.filter(x=>r.includes(x)).length<=m))o.push(r)}return o};
-  const run=(pool,score,test)=>{const c=[];combos([...pool].sort((a,b)=>a-b),6,r=>{if(test(r))c.push([score(r),[...r]])});return five(c)};
+  const five=(c,max=3,cut=false)=>{for(const x of c)x[2]=x[1].reduce((t,n)=>t*46+n,0);c.sort((a,b)=>b[0]-a[0]||a[2]-b[2]);const o=[];if(live&&cut)for(const w of want)for(let m=max,z=0;m<6&&!z;m++)for(const[,r]of c)if(r.filter(n=>prev.includes(n)).length===w&&o.every(q=>q.filter(x=>r.includes(x)).length<=m)){o.push(r);z=1;break}
+    for(let m=max;m<6&&o.length<5;m++)for(const[,r]of c){if(o.length>=5)break;if(o.every(q=>q.filter(x=>r.includes(x)).length<=m))o.push(r)}return o};
+  const run=(pool,score,test,cut)=>{const c=[];combos([...pool].sort((a,b)=>a-b),6,r=>{if(test(r))c.push([score(r),[...r]])});return five(c,3,cut)};
   const byRank=[...L].sort((a,b)=>a.rank-b.rank);
-  out['평범형']=run(byRank.slice(0,20).map(x=>x.n),r=>sum(r.map(x=>N[x].cnt+X[x]*KK[0])),r=>ok(r));
-  {const c=[];combos(byRank.filter(x=>x.g===1).map(x=>x.n),2,a=>c.push([-sum(a.map(x=>N[x].rank)),[...S_NUMS,...a].sort((x,y)=>x-y)]));out['공격형']=five(c,5)}
+  out['평범형']=run(byRank.slice(0,20).map(x=>x.n),r=>sum(r.map(x=>N[x].cnt+X[x]*KK[0]+F[x]*3)),r=>ok(r),true);
+  {const c=[];combos(byRank.filter(x=>x.g===1).map(x=>x.n),2,a=>c.push([sum(a.map(x=>F[x]*4-N[x].rank)),[...S_NUMS,...a].sort((x,y)=>x-y)]));out['공격형']=five(c,5,true)}
   out['역발상형']=run([...L].sort((a,b)=>b.ratio-a.ratio||a.rank-b.rank).slice(0,14).map(x=>x.n),r=>sum(r.map(x=>N[x].ratio)),r=>ok(r,90,185,3));
   {const nb=[...new Set(prev.flatMap(x=>[x-1,x+1]))].filter(x=>x>0&&x<46&&!prev.includes(x));
    const sa=S_NUMS.filter(x=>!prev.includes(x)),miss=[0,1,2,3,4].filter(b=>!prev.some(x=>band(x)===b));
    const mb=L.filter(x=>miss.length?miss.includes(band(x.n)):x.g<=3).map(x=>x.n),hi=L.filter(x=>x.g<=2).map(x=>x.n),seen=new Set,c=[];
    const sp=[];if(sa.length>1)combos(sa,2,a=>sp.push([...a]));else sp.push([...sa,...S_NUMS.filter(x=>!sa.includes(x))].slice(0,2));
    for(const a of prev)for(const b of nb)for(const t of sp)for(const m of mb)for(const h of hi){const r=[...new Set([a,b,...t,m,h])].sort((x,y)=>x-y);if(r.length<6)continue;const k=r.join();if(seen.has(k)||!ok(r,100,175))continue;seen.add(k);
-     c.push([sum(r.map(x=>6-N[x].g+Math.min(N[x].ratio,2)+X[x]*KK[2]))+ps(r)/5,r])}
+     c.push([sum(r.map(x=>6-N[x].g+Math.min(N[x].ratio,2)+X[x]*KK[2]+F[x]*2))+ps(r)/5,r])}
    out['흐름형']=five(c)}
   {const deg=n=>sum(L.map(y=>y.n===n?0:P(n,y.n)).sort((a,b)=>b-a).slice(0,5));
-   out['짝꿍형']=run([...L].sort((a,b)=>deg(b.n)-deg(a.n)||a.rank-b.rank).slice(0,22).map(x=>x.n),ps,r=>ok(r))}
+   out['짝꿍형']=run([...L].sort((a,b)=>deg(b.n)-deg(a.n)||a.rank-b.rank).slice(0,22).map(x=>x.n),r=>ps(r)+sum(r.map(x=>F[x]*3)),r=>ok(r),true)}
   {const t20=new Set(top.slice(0,20).flatMap(x=>[x[0],x[1]])),why=n=>(N[n].g<=2)+t20.has(n)+(N[n].ratio>=1)+(prev.some(x=>Math.abs(x-n)<=1));
    const pool=L.filter(x=>why(x.n)>=2).sort((a,b)=>why(b.n)-why(a.n)||a.rank-b.rank).slice(0,18).map(x=>x.n);
-   out['올스타형']=run(pool,r=>sum(r.map(x=>why(x)*2+(6-N[x].g)/2+X[x]*KK[1]))+ps(r)/5,r=>ok(r));s.why=why}
+   out['올스타형']=run(pool,r=>sum(r.map(x=>why(x)*2+(6-N[x].g)/2+X[x]*KK[1]+F[x]*2))+ps(r)/5,r=>ok(r),true);s.why=why}
   {let z=(s.last+1)*2654435761>>>0;const rnd=()=>{z=z+0x6D2B79F5|0;let t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
    out['무작위']=Array.from({length:5},()=>{const a=Array.from({length:45},(_,i)=>i+1);return Array.from({length:6},()=>a.splice(Math.floor(rnd()*a.length),1)[0]).sort((x,y)=>x-y)})}
   return{...s,out,ok};
@@ -326,10 +339,7 @@ const near=n=>now.prev.some(x=>Math.abs(x-n)<=1),gone=[0,1,2,3,4].filter(b=>!now
 const pull={'평범형':n=>N[n].cnt**2,'공격형':n=>[14,8,2,.4,.15,.1][N[n].g],'역발상형':n=>N[n].ratio**2+.05,'흐름형':n=>(near(n)?6:0)+(N[n].g===0&&!now.prev.includes(n)?8:0)+(gone.includes(band(n))?3:0)+.3,'짝꿍형':(n,o)=>o.length?sum(o.map(x=>now.P(x,n)))**2+.05:deg(n)**2,'올스타형':n=>now.why(n)**3+.05};
 for(const k in W)pull[k]=n=>W[k][N[n].g];
 // 번호마다 자기 흐름을 얹는다: 자기 반복 주기, 지난 회차 번호가 이어질 비율, 옆 번호와 함께 나올 비율
-{const A=DRAWS.map(d=>d.slice(1,7)),z=A.length-1,hit=(i,n)=>A[i].includes(n),T=now.L.map(x=>x.n),rp=Array(46).fill(0),fr=Array(46).fill(0);
- for(const n of T)for(let i=0;i<z;i++)if(hit(i,n)){fr[n]++;if(hit(i+1,n))rp[n]++}
- const rb=sum(rp)/sum(fr),cb=sum(T.map(n=>N[n].con))/sum(T.map(n=>N[n].cnt));
- const flow=late=>T.reduce((o,n)=>{const x=N[n];let q=Math.log((x.rest+1)/x.cyc);if(late&&q>0)q=0;o[n]=(.25+.75*Math.exp(-q*q/.9))*(x.rest?1:1+(rp[n]+4*rb)/(fr[n]+4)/rb);return o},[]),own=flow(),old=flow(true),ga=GR.map((_,g)=>{const q=T.filter(n=>N[n].g===g);return q.length?sum(q.map(n=>own[n]))/q.length:1}),side=n=>(N[n].con+4*cb)/(N[n].cnt+4)/cb;
+{const T=now.L.map(x=>x.n),cb=sum(T.map(n=>N[n].con))/sum(T.map(n=>N[n].cnt)),own=rhythm(DRAWS,N),old=rhythm(DRAWS,N,true),ga=GR.map((_,g)=>{const q=T.filter(n=>N[n].g===g);return q.length?sum(q.map(n=>own[n]))/q.length:1}),side=n=>(N[n].con+4*cb)/(N[n].cnt+4)/cb;
  for(const k in pull)if(k!=='even'){const f=pull[k];pull[k]=(n,o)=>Math.sqrt(f(n,o))*(k==='역발상형'?old[n]:k in W?own[n]/ga[N[n].g]:own[n])*(o&&o.some(x=>Math.abs(x-n)===1)?side(n):1)}}
 {const av=GR.map((_,g)=>{const q=now.L.filter(x=>x.g===g);return q.length?sum(q.map(x=>1+2*XP[x.n]))/q.length:1});for(const k of['평범형','흐름형','올스타형','real','boost']){const f=pull[k];pull[k]=(n,o)=>f(n,o)*(1+2*XP[n])/(k in W?av[N[n].g]:1)}}
 const shape={'평범형':1,'짝꿍형':1,'올스타형':1};
@@ -338,7 +348,7 @@ const NAME={even:'랜덤',real:'등급 살짝',boost:'등급 팍팍'};
 // 반자동: 내 번호(5개까지)는 그대로 두고 나머지만 뽑는다
 let lock=(mem('lotto-lock')||[]);lock=Array.isArray(lock)?[...new Set(lock)].filter(n=>Number.isInteger(n)&&n>0&&n<46).slice(0,5):[];
 // 마지막 거름: 실제 당첨번호가 바로 앞 회차와 몇 개 겹쳤는지 세고, 그 비율대로 겹치는 개수를 맞춘다
-const again=g=>g.filter(n=>now.prev.includes(n)).length,AG=[0,0,0,0,0,0,0];DRAWS.forEach((d,i)=>{if(i)AG[d.slice(1,7).filter(n=>DRAWS[i-1].slice(1,7).includes(n)).length]++});
+const again=g=>g.filter(n=>now.prev.includes(n)).length,AG=carry(DRAWS);
 const goal=()=>{if(mode==='even'||mode==='역발상형')return-1;const k=again(lock),w=AG.map((c,i)=>i<k||i>k+6-lock.length?0:c),s=sum(w);if(!s)return-1;let z=Math.random()*s,i=0;while(i<6&&(z-=w[i])>=0)i++;return i};
 const plan=()=>{let o,sp=null;const want=goal();for(let t=0;t<3000;t++){o=[...lock];while(o.length<6){const q=now.L.map(x=>x.n).filter(n=>!o.includes(n)),w=q.map(n=>pull[mode](n,o));let z=Math.random()*sum(w),k=0;while(k<q.length-1&&(z-=w[k])>=0)k++;o.push(q[k])}if(!shape[mode]||now.ok([...o].sort((a,b)=>a-b))){if(want<0||again(o)===want)return o;sp=o}}return sp||o};
 let mode=mem('lotto-mode2');if(!pull[mode])mode='올스타형';
