@@ -20,7 +20,7 @@ r('<footer class="band">','''<style>.top h1{font-size:clamp(24px,8vw,32px)}.slot
 import re
 t,n=re.subn(r'<p id="sheet" hidden>.*?</p>','<p>© 2027 uooyopor. 허락 없이 복제하거나 다시 배포할 수 없어요.</p>',t);assert n==1
 r("document.getElementById('sheet').hidden=false;","")
-r('*{box-sizing:border-box;min-width:0}','*{box-sizing:border-box;min-width:0}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}')
+r('*{box-sizing:border-box;min-width:0;letter-spacing:-.011em}','*{box-sizing:border-box;min-width:0;letter-spacing:-.011em}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}')
 r('</body></html>','''<script>
 // 홈 화면에 앱으로 설치
 {
