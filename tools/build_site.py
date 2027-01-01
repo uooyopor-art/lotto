@@ -41,7 +41,7 @@ $('inst').addEventListener('click',async()=>{
   if(ios){guide('웹 앱 설치하기',[['share','공유 버튼을 눌러 주세요. 안 보이면 점 세 개 메뉴 안에 있어요.'],['add','홈 화면에 추가를 눌러 주세요.'],['ok','오른쪽 위 추가를 누르면 끝나요.']]);return}
   guide('웹 앱 설치하기',[['menu','브라우저의 점 세 개 메뉴를 눌러 주세요.'],['add','홈 화면에 추가 또는 앱 설치를 눌러 주세요.'],['ok','설치를 누르면 끝나요. 이미 설치했다면 홈 화면에서 열어 주세요.']])});
 // 글자 선택, 오른쪽 클릭, 끌어서 저장 막기 (복사 버튼은 그대로 쓸 수 있음)
-for(const x of['contextmenu','dragstart','selectstart'])document.addEventListener(x,e=>e.preventDefault());
+for(const x of['contextmenu','dragstart','selectstart'])document.addEventListener(x,e=>{if(e.target.id!=='shI')e.preventDefault()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>''')
