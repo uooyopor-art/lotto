@@ -72,7 +72,7 @@ button{font:inherit;color:inherit;min-height:44px;cursor:pointer}:focus-visible{
 <style>.top h1{font-size:clamp(24px,8vw,32px)}.slots{gap:clamp(2px,1.6vw,8px)}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}#inst{position:relative;flex:none;display:flex;align-items:center;gap:4px;min-height:30px;border:1px solid #241c0080;border-radius:15px;background:none;color:#241c00;padding:0 11px 0 8px;font-size:13px}#inst[hidden]{display:none}#inst::after{content:"";position:absolute;inset:-8px}#inst svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #how{border:0;border-radius:20px;padding:24px;width:min(400px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}#how::backdrop{background:#000a}#how ol{list-style:none;padding:0;margin:16px 0 0}#how li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}#how svg{width:44px;height:44px;border-radius:12px;background:var(--soft);padding:9px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#how .x{width:100%;margin-top:18px;border:0;border-radius:24px;background:#ffd447;color:#241c00;font-weight:600;min-height:48px}</style>
 <dialog id="how"><h3 id="howT"></h3><ol id="howL"></ol><button class="x" id="howX">확인</button></dialog>
-<footer class="band"><div class="in"><p>재미로 보는 통계예요. 1192회부터의 당첨번호만 쓰고, 매주 일요일에 새 결과를 넣어요.</p><p>© 2027 uooyopor. 허락 없이 복제하거나 다시 배포할 수 없어요.</p></div></footer>
+<footer class="band"><div class="in"><p>재미로 보는 통계예요. 매주 일요일에 새 결과를 넣어요.</p><p>© 2027 uooyopor. 허락 없이 복제하거나 다시 배포할 수 없어요.</p></div></footer>
 
 <script>
 // 당첨번호: [회차, 번호 6개(작은 순), 보너스]. 보너스를 모르면 0. 새 회차는 맨 아래 표시 줄 바로 위에 한 줄 추가.
@@ -237,7 +237,7 @@ const sv=$('drum');sv.innerHTML=`<path d="M118 350h184l34 100H84z" fill="#241c00
 const el={};for(const a of p){el[a.n]=sv.querySelector(`[data-n="${a.n}"]`);a.vx=a.vy=a.g=0;a.in=true}
 const put=(a,s=1)=>el[a.n].setAttribute('transform',`translate(${a.x.toFixed(1)} ${a.y.toFixed(1)}) rotate(${a.g.toFixed(0)}) scale(${s.toFixed(2)})`);p.forEach(a=>put(a));
 const show=n=>{document.querySelectorAll('#drum .on').forEach(e=>e.classList.remove('on'));document.querySelector(`#drum [data-n="${n}"]`).classList.add('on');const x=N[n],m=now.L.filter(y=>y.n!==n).sort((a,b)=>now.P(n,b.n)-now.P(n,a.n)||a.rank-b.rank)[0];
-$('info').innerHTML=`<b>${n}번, ${GR[x.g]}등급</b><p>${DRAWS.length}회 중 ${x.cnt}번 나왔고, 평균 ${x.cyc.toFixed(1)}회마다 나와요. ${x.rest?`지금 ${x.rest}회째 쉬는 중이에요.`:'지난 회차에 나왔어요.'} 짝꿍은 ${m.n}번(${now.P(n,m.n)}번 같이)이에요.</p>`};
+$('info').innerHTML=`<b>${n}번, ${GR[x.g]}등급</b><p>최근 통계에서 ${x.cnt}번 나왔고, 평균 ${x.cyc.toFixed(1)}회마다 나와요. ${x.rest?`지금 ${x.rest}회째 쉬는 중이에요.`:'지난 회차에 나왔어요.'} 짝꿍은 ${m.n}번(${now.P(n,m.n)}번 같이)이에요.</p>`};
 $('drum').addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(g)show(+g.dataset.n)});$('drum').addEventListener('keydown',e=>{const g=e.target.closest('[data-n]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(+g.dataset.n)}});
 show([...now.L].filter(x=>x.g===0).sort((a,b)=>b.ratio-a.ratio)[0].n);
 // 추첨 게임: 등급별 가중치로 하나씩 뽑는다
@@ -311,7 +311,7 @@ for(const[k]of KINDS){const h=g[k].map(r=>r.filter(n=>w.includes(n)).length),c=a
 if(i===todo.length-1){$('prev').innerHTML=`<h2 class="mt">${d[0]}회 추천 채점</h2><p class="sub">색이 있는 공이 맞은 번호예요.</p><div class="kinds">${KINDS.map(([k,t])=>card(k,t,g[k],w)).join('')}<div id="prevHand"></div></div>`;draw()}
 setTimeout(step,0,i+1)})(0);
 // 번호 상태
-$('gNote').textContent=`출현 횟수, 연속번호, 반복 주기까지 여러 통계를 거쳐 높은 점수로 선정된 번호일수록 등급이 높아요. S는 상위권에서 직접 고른 4개예요. (${DRAWS[0][0]}~${now.last}회 기준)`;
+$('gNote').textContent=`출현 횟수, 연속번호, 반복 주기까지 여러 통계를 거쳐 높은 점수로 선정된 번호일수록 등급이 높아요. S는 상위권에서 직접 고른 4개예요.`;
 $('grades').innerHTML=GR.map((g,i)=>`<div class="g"><b>${g}</b><div class="row">${now.L.filter(x=>x.g===i).map(x=>ball(x.n)).join('')}</div></div>`).join('');
 const rs=[...now.L].sort((a,b)=>b.ratio-a.ratio).slice(0,5),mx=Math.max(...rs.map(x=>x.rest));
 $('rest').innerHTML=rs.map(x=>`<div class="bar">${ball(x.n)}<i style="width:${x.rest/mx*100}%"></i><span>${x.rest}회째, 평소 ${x.cyc.toFixed(1)}회</span></div>`).join('');
