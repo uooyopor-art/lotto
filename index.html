@@ -337,7 +337,10 @@ const NAME={even:'랜덤',real:'등급 살짝',boost:'등급 팍팍'};
 // 여섯 개를 순서대로 정한다. 모양을 맞추는 성향은 맞을 때까지 다시 정한다
 // 반자동: 내 번호(5개까지)는 그대로 두고 나머지만 뽑는다
 let lock=(mem('lotto-lock')||[]);lock=Array.isArray(lock)?[...new Set(lock)].filter(n=>Number.isInteger(n)&&n>0&&n<46).slice(0,5):[];
-const plan=()=>{let o;for(let t=0;t<(lock.length?600:3000);t++){o=[...lock];while(o.length<6){const q=now.L.map(x=>x.n).filter(n=>!o.includes(n)),w=q.map(n=>pull[mode](n,o));let z=Math.random()*sum(w),k=0;while(k<q.length-1&&(z-=w[k])>=0)k++;o.push(q[k])}if(!shape[mode]||now.ok([...o].sort((a,b)=>a-b)))break}return o};
+// 마지막 거름: 실제 당첨번호가 바로 앞 회차와 몇 개 겹쳤는지 세고, 그 비율대로 겹치는 개수를 맞춘다
+const again=g=>g.filter(n=>now.prev.includes(n)).length,AG=[0,0,0,0,0,0,0];DRAWS.forEach((d,i)=>{if(i)AG[d.slice(1,7).filter(n=>DRAWS[i-1].slice(1,7).includes(n)).length]++});
+const goal=()=>{if(mode==='even'||mode==='역발상형')return-1;const k=again(lock),w=AG.map((c,i)=>i<k||i>k+6-lock.length?0:c),s=sum(w);if(!s)return-1;let z=Math.random()*s,i=0;while(i<6&&(z-=w[i])>=0)i++;return i};
+const plan=()=>{let o,sp=null;const want=goal();for(let t=0;t<3000;t++){o=[...lock];while(o.length<6){const q=now.L.map(x=>x.n).filter(n=>!o.includes(n)),w=q.map(n=>pull[mode](n,o));let z=Math.random()*sum(w),k=0;while(k<q.length-1&&(z-=w[k])>=0)k++;o.push(q[k])}if(!shape[mode]||now.ok([...o].sort((a,b)=>a-b))){if(want<0||again(o)===want)return o;sp=o}}return sp||o};
 let mode=mem('lotto-mode2');if(!pull[mode])mode='올스타형';
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 const kind=m=>NAME[m]||(pull[m]?label(m):'직접 뽑기');
