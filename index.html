@@ -394,7 +394,7 @@ let save=null;(async()=>{save=window.claude?.use&&await window.claude.use('downl
 const openShot=async o=>{let b;try{b=await draw1(o)}catch{b=null}if(!b){say1('이미지를 만들지 못했어요');return}
  shName=`로또_${o.w}_${o.t}.png`.replace(/\s+/g,'_');shB=new File([b],shName,{type:'image/png'});if($('shI').src)URL.revokeObjectURL($('shI').src);$('shI').src=URL.createObjectURL(b);$('shI').alt=`${o.w} ${o.t} 이미지`;$('shT').textContent=o.t;
  let can=false;try{can=!!navigator.canShare?.({files:[shB]})}catch{}// 아이폰은 공유 창의 '이미지 저장'으로만 사진 앱에 들어간다
-const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),ad=/Android/.test(ua);shIos=ios&&can;$('shG').hidden=!can;$('shS').textContent=ios||ad?'사진에 저장':'저장하기';
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),ad=/Android/.test(ua);shIos=ios&&can;$('shG').hidden=!can;$('shS').hidden=ios&&!can&&!save;$('shS').textContent=(shIos||ad)?'사진에 저장':'저장하기';
  $('shP').textContent=shIos?"'사진에 저장'을 누르고 '이미지 저장'을 고르세요.":ios?'그림을 길게 눌러 사진 앱에 저장하세요.':'';$('shP').hidden=!ios;$('sh').showModal()};
 $('shX').addEventListener('click',()=>$('sh').close());$('sh').addEventListener('click',e=>{if(e.target===$('sh'))$('sh').close()});
 $('shG').addEventListener('click',async()=>{try{await navigator.share({files:[shB]})}catch(e){if(e.name!=='AbortError'){$('shP').hidden=false;$('shP').textContent='여기서는 바로 공유할 수 없어요. 저장해서 보내 주세요.'}}});
