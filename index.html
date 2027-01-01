@@ -360,11 +360,11 @@ const SHOW={'올스타형':g=>many(g,n=>star6.has(n))>2,'평범형':g=>many(g,n=
 {const f=pull['올스타형'];pull['올스타형']=(n,o)=>f(n,o)*(star6.has(n)?1.35:1)}
 const miss=(g,m)=>(SHOW[mode]&&!SHOW[mode](g)?8:0)+(m?(again(g)!==m.a?4:0)+(shape[mode]&&void5(g)!==m.e?2:0)+(mode==='올스타형'?(odds(g)!==m.o)+(join2(g)!==m.j)+(Math.abs(sum(g)-m.s)>25):0):0);
 const plan=()=>{const k=again(lock),ok=mode==='even'||mode==='역발상형'?[]:MOLD.filter(m=>m.a>=k&&m.a<=k+6-lock.length),m=ok[Math.floor(Math.random()*ok.length)];let best,low=99;for(let t=0;t<(lock.length?400:2500)&&low;t++){const o=[...lock];while(o.length<6){const q=now.L.map(x=>x.n).filter(n=>!o.includes(n)),w=q.map(n=>pull[mode](n,o));let z=Math.random()*sum(w),k=0;while(k<q.length-1&&(z-=w[k])>=0)k++;o.push(q[k])}const b=miss(o,m);if(b<low){low=b;best=o}}return best};
-let mode=mem('lotto-mode2');if(!pull[mode])mode='올스타형';
+let mode='올스타형';
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 const kind=m=>NAME[m]||(pull[m]?label(m):'직접 뽑기');
 let mI=-1;const MH=46,ME=[...$('modes').children],mAt=()=>Math.max(0,Math.min(ME.length-1,Math.round($('modes').scrollTop/MH))),mMark=i=>{if(mI!==i){mI=i;snd('tick')}ME.forEach((e,j)=>{e.classList.toggle('c',i===j);e.setAttribute('aria-selected',i===j)})};
-const setMode=(m,keep)=>{mode=m;mem('lotto-mode2',m);const i=ME.findIndex(e=>e.dataset.m===m);if(!keep)$('modes').scrollTop=i*MH;mMark(i);$('goM').textContent=(lock.length?'반자동 ':'')+kind(m)};setMode(mode);
+const setMode=(m,keep)=>{mode=m;const i=ME.findIndex(e=>e.dataset.m===m);if(!keep)$('modes').scrollTop=i*MH;mMark(i);$('goM').textContent=(lock.length?'반자동 ':'')+kind(m)};setMode(mode);
 {let t=0;const W=$('modes'),to=i=>W.scrollTo({top:i*MH,behavior:still.matches?'auto':'smooth'});W.addEventListener('scroll',()=>{mMark(mAt());clearTimeout(t);t=setTimeout(()=>{const m=ME[mAt()].dataset.m;if(m!==mode&&!on&&multi<2)setMode(m,true)},110)},{passive:true});W.addEventListener('click',e=>{const i=ME.indexOf(e.target.closest('.mi'));if(i>=0)to(i)});W.addEventListener('keydown',e=>{const d=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;if(d){e.preventDefault();to(mAt()+d)}})}
 const fixed=x=>Array.isArray(x.fix)?x.fix.filter(n=>x.g.includes(n)):[],name=x=>fixed(x).length?`반자동 ${kind(x.mode)}`:kind(x.mode);
 const mix=g=>GR.map((k,i)=>[k,g.filter(n=>N[n].g===i).length]).filter(x=>x[1]).map(x=>x[0]+' '+x[1]+'개').join(', ');
