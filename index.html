@@ -86,7 +86,7 @@ html{overflow-anchor:none}
 
 <style>
 .alt{background:var(--soft)}.alt .cp:hover{background:var(--bg)}table{border-collapse:collapse;width:100%;margin-top:18px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 6px;border-bottom:1px solid var(--line)}th{font-size:13px;font-weight:500;color:var(--sub)}th:first-child,td:first-child{text-align:left;font-weight:600}
-.top td{color:var(--pop)}details{margin-top:18px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.best1 td{color:var(--pop)}#prev .kinds{gap:0 40px;margin-top:10px}#prev .kind{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;border-top:1px solid var(--line);padding:7px 0}#prev .kind .t{margin:0}#prev .kind h3{font-size:14px;line-height:24px}#prev .kind .row{padding:2px 0;border:0;gap:4px}#prev .b{width:24px;height:24px;font-size:13px}#prev .no{width:38px;font-size:12px}#prev .hit{font-size:12px}details{margin-top:18px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 </style>
 <section class="band alt"><div class="in"><h2>성향별 성적표</h2><p class="sub" id="scNote"></p><table><thead><tr><th>성향</th><th>채점</th><th>1순위 평균</th><th>전체 평균</th><th>최고</th></tr></thead><tbody id="score"></tbody></table><div id="prev"></div></div></section>
 
@@ -541,13 +541,13 @@ $('shOn').addEventListener('click',async()=>{try{if(navigator.share){await navig
 document.addEventListener('click',e=>{const b=e.target.closest('[data-im]');if(b)openShot(SHOT[b.dataset.im])});
 $('gi').addEventListener('click',()=>openShot({t:'번호 등급',w:next+'회',d:'여러 통계를 거쳐 점수가 높은 번호일수록 등급이 높아요',lw:90,cols:8,rows:GR.map((g,i)=>({l:g,b:now.L.filter(x=>x.g===i).map(x=>({n:x.n}))}))}));
 // 성향 카드
-const card=(k,d,gs,win,wk=next)=>`<article class="kind"><div class="t"><h3>${label(k)}${win?'':`<small>${d}</small>`}</h3><span class="cb">${win?'':`<button class="cp" data-k="${k}">복사</button>`}<button class="cp" data-im="${shot(k,d,gs,win,wk)}" aria-label="${label(k)} 이미지로 공유">이미지</button></span></div><div>${gs.map((g,i)=>{const h=win&&g.filter(n=>win.includes(n)).length;return`<div class="row"><span class="no">${i+1}순위</span>${g.map(n=>ball(n,win&&!win.includes(n))).join('')}${win?`<span class="hit">${h}개</span>`:''}</div>`}).join('')}</div></article>`;
+const card=(k,d,gs,win,wk=next)=>`<article class="kind"><div class="t"><h3>${label(k)}${win?'':`<small>${d}</small>`}</h3>${win?'':`<span class="cb"><button class="cp" data-k="${k}">복사</button><button class="cp" data-im="${shot(k,d,gs,win,wk)}" aria-label="${label(k)} 이미지로 공유">이미지</button></span>`}</div><div>${gs.map((g,i)=>{const h=win&&g.filter(n=>win.includes(n)).length;return`<div class="row"><span class="no">${i+1}순위</span>${g.map(n=>ball(n,win&&!win.includes(n))).join('')}${win?`<span class="hit">${h}개</span>`:''}</div>`}).join('')}</div></article>`;
 $('kinds').innerHTML=KINDS.filter(k=>k[0]!=='무작위').map(([k,d])=>card(k,d,G[k])).join('');
 $('kinds').addEventListener('click',async e=>{const b=e.target.closest('[data-k]');if(!b)return;try{await navigator.clipboard.writeText(`${next}회 ${label(b.dataset.k)}\n`+G[b.dataset.k].map(g=>g.join(', ')).join('\n'));b.textContent='복사했어요'}catch{b.textContent='복사 안 됨'}setTimeout(()=>b.textContent='복사',1600)});
 // 성적표: 1257회부터, 그 회차 직전까지의 번호만으로 뽑은 게임을 채점
 const acc={};for(const[k]of KINDS)acc[k]={n:0,a:0,f:0,m:0};
 const todo=DRAWS.map((d,i)=>[d,i]).filter(x=>x[0][0]>=1257),draw=()=>{const done=acc['무작위'].n,hc=acc[HAND]={n:0,a:0,f:0,m:0},rows=[...KINDS.slice(0,-1),[HAND],KINDS[6]];for(const[d]of todo.slice(0,done)){const q=mine(d[0]);if(!q.length)continue;const h=q.map(x=>x.g.filter(n=>d.slice(1,7).includes(n)).length);hc.n++;hc.f+=h[0];hc.a+=sum(h)/h.length;hc.m=Math.max(hc.m,...h)}const best=Math.max(...rows.map(([k])=>acc[k].n?acc[k].f/acc[k].n:0));
-$('score').innerHTML=rows.map(([k])=>{const c=acc[k];return`<tr class="${c.n&&c.f/c.n===best&&best>0?'top':''}"><td>${label(k)}</td><td>${c.n}회</td><td>${c.n?(c.f/c.n).toFixed(2):'-'}</td><td>${c.n?(c.a/c.n).toFixed(2):'-'}</td><td>${c.n?c.m+'개':'-'}</td></tr>`}).join('');
+$('score').innerHTML=rows.map(([k])=>{const c=acc[k];return`<tr class="${c.n&&c.f/c.n===best&&best>0?'best1':''}"><td>${label(k)}</td><td>${c.n}회</td><td>${c.n?(c.f/c.n).toFixed(2):'-'}</td><td>${c.n?(c.a/c.n).toFixed(2):'-'}</td><td>${c.n?c.m+'개':'-'}</td></tr>`}).join('');
 $('scNote').textContent=done?`맞은 개수의 평균이에요. 아무 번호나 고르면 평균 0.8개예요. 1순위 평균이 가장 높은 성향은 색으로 표시했어요.`:`${next}회 추첨이 끝나면 첫 성적이 나와요. 직접 뽑은 게임도 같이 채점해요. 아무 번호나 고르면 평균 0.8개를 맞혀요.`;
 const z=done&&todo[done-1][0],q=z?mine(z[0]):[],el=$('prevHand');if(el)el.innerHTML=q.length?card(HAND,'',q.map(x=>x.g),z.slice(1,7),z[0]):''};
 draw();{const f=onHand;onHand=()=>{f();draw()}}
